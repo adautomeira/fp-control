@@ -4,6 +4,8 @@
 
 The two skills work best installed as global commands, with the report assets and reference files in `~/.fp-control/`. Installing writes files outside this repository, so it is **never silent**: always tell the user what the status is and what you are about to do.
 
+**Claude Code users** can install fp-control as a plugin instead (`/plugin marketplace add adautomeira/fp-control`, then `/plugin install fp-control@fp-control`; see `README.md`). If the plugin is installed, do not also install the Claude platform with `install.sh`: that would give two copies of each skill.
+
 When you read this file inside this repository:
 
 1. **Check the status (read-only).** Run `bash install.sh status`. It compares the installed copies with this checkout and this checkout with `origin/main` (it runs `git fetch`; add `--no-fetch` if the network is unavailable). Tell the user the result in one or two lines — lead with the sync state, e.g. *"fp-control: ✔ in sync with origin/main (2b7b307); installed copies up to date"* or *"fp-control is 2 commits behind origin/main — run `git pull`"*.
@@ -32,9 +34,9 @@ This repository provides two skills:
 - **`fp-control`** — runs an FPA session (counting, AFP, enhancement mode) and saves results to a `.fpa.yaml` file
 - **`fp-control-html`** — reads a `.fpa.yaml` file and generates a self-contained HTML report
 
-**Claude Code** — use `/fp-control` and `/fp-control-html` as slash commands once installed (see above).
+**Claude Code** — use `/fp-control` and `/fp-control-html` once installed with `install.sh`, or `/fp-control:fp-control` and `/fp-control:fp-control-html` from the plugin.
 
-**Other agents** — read `fp-control.md` or `fp-control-html.md` directly. `fp-control.md` loads `references/design-advisor.md` (boundary and summary steps), `references/yaml-schema.md` (save step) and `references/enhancement-mode.md` (Enhancement Project Mode) when it needs them; give the agent those files too (or install them).
+**Other agents** — read `skills/fp-control/SKILL.md` or `skills/fp-control-html/SKILL.md` directly. The `fp-control` skill loads `references/design-advisor.md` (boundary and summary steps), `references/yaml-schema.md` (save step) and `references/enhancement-mode.md` (Enhancement Project Mode) when it needs them; give the agent those files too (or install them).
 
 ## What the skills do
 

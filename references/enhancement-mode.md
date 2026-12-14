@@ -1,6 +1,6 @@
 # fp-control — Enhancement Project Mode
 
-Steps E1–E9 for measuring changes to a deployed system. Read this file in full when Mode Detection in `fp-control.md` selects Enhancement Project.
+Steps E1–E9 for measuring changes to a deployed system. Read this file in full when Mode Detection in the `fp-control` skill selects Enhancement Project.
 
 Use this mode when measuring changes to a system that has already been counted and deployed. It follows the IFPUG Enhancement Project counting method: classify every function as Added, Changed, or Deleted; compute the **Enhancement Function Points (EFP)** — the size of the enhancement project — and derive the updated application baseline.
 

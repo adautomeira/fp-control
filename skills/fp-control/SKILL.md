@@ -271,7 +271,7 @@ Produce a YAML-only `.fpa.yaml` file — no Markdown body. To generate a visual 
 - Before saving, recompute every item's complexity and FP from its RET/FTR and DET using the tables above, and check that `ufp` equals the sum of the item FPs.
 - Store each total once. Do not add fields that repeat numbers already derivable from the item lists (the 1.1 `function_counts` block is no longer written).
 
-**Validate after saving.** If the fp-control assets are installed (`assets/` in the repository, or `~/.fp-control/`), run:
+**Validate after saving.** If the fp-control assets are installed (`${CLAUDE_PLUGIN_ROOT}/assets/` from the Claude Code plugin, `assets/` in the repository, or `~/.fp-control/`), run:
 
     bash <assets>/fpa.sh check <file>.fpa.yaml
 
@@ -289,10 +289,11 @@ Use this mode when measuring changes to a system that has already been counted a
 
 Read `references/enhancement-mode.md` in full and follow Steps E1–E9 from there. It also holds the enhancement YAML format and the 50-function split rule. Look for the references in this order:
 
-1. `references/` inside the fp-control repository, when working in it
-2. `~/.fp-control/references/` (the installed location — see `agents.md`)
+1. `${CLAUDE_PLUGIN_ROOT}/references/` when this skill runs from the Claude Code plugin
+2. `references/` inside the fp-control repository, when working in it
+3. `~/.fp-control/references/` (installed by `install.sh` — see `agents.md`)
 
-If neither exists, stop and tell the user the references are not installed: `bash install.sh status` in the fp-control repository shows what is missing and `bash install.sh install` installs it. The same two locations hold `references/yaml-schema.md`.
+If none exists, stop and tell the user the references are not installed: in Claude Code, `/plugin install fp-control@fp-control`; otherwise `bash install.sh status` in the fp-control repository shows what is missing and `bash install.sh install` installs it. The same locations hold `yaml-schema.md` and `design-advisor.md`.
 
 ---
 

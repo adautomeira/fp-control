@@ -23,11 +23,11 @@
 set -u
 
 repo=$(cd "$(dirname "$0")" && pwd)
-assets_dir=$HOME/.fp-control   # the skills look here; keep in sync with fp-control-html.md
+assets_dir=$HOME/.fp-control   # the skills look here; keep in sync with skills/fp-control-html/SKILL.md
 record="$assets_dir/INSTALLED"
 skills="fp-control fp-control-html"
 asset_files="fp-report.html fpa.sh fpa.py LICENSE-js-yaml"
-reference_files="yaml-schema.md enhancement-mode.md design-advisor.md"   # read by fp-control.md, installed to ~/.fp-control/references/
+reference_files="yaml-schema.md enhancement-mode.md design-advisor.md"   # read by skills/fp-control/SKILL.md, installed to ~/.fp-control/references/
 hook_names="post-merge post-rewrite"   # post-rewrite covers `git pull --rebase` with local commits
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -63,10 +63,10 @@ detect_platforms() {
 plan() {
   for p in $platforms; do
     dir=$(platform_dir "$p") || die "unknown platform '$p' (use claude, cursor, windsurf, or --dest)"
-    for s in $skills; do printf '%s\t%s\n' "$repo/$s.md" "$dir/$s.$(platform_ext "$p")"; done
+    for s in $skills; do printf '%s\t%s\n' "$repo/skills/$s/SKILL.md" "$dir/$s.$(platform_ext "$p")"; done
   done
   for d in $dests; do
-    for s in $skills; do printf '%s\t%s\n' "$repo/$s.md" "$d/$s.md"; done
+    for s in $skills; do printf '%s\t%s\n' "$repo/skills/$s/SKILL.md" "$d/$s.md"; done
   done
   for a in $asset_files; do printf '%s\t%s\n' "$repo/assets/$a" "$assets_dir/$a"; done
   for r in $reference_files; do printf '%s\t%s\n' "$repo/references/$r" "$assets_dir/references/$r"; done
@@ -105,7 +105,7 @@ git_info() {
     elif [ "$behind" = 0 ]; then sync=ahead
     else sync=diverged; fi
   fi
-  dirty=$(git -C "$repo" status --porcelain -- fp-control.md fp-control-html.md assets references 2>/dev/null)
+  dirty=$(git -C "$repo" status --porcelain -- skills assets references 2>/dev/null)
 }
 
 # ── status ────────────────────────────────────────────────────────────────

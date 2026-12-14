@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TRACKED = ["fp-control.md", "fp-control-html.md", "install.sh", "assets", "references"]
+TRACKED = ["skills", "install.sh", "assets", "references"]
 
 
 @unittest.skipUnless(shutil.which("git") and shutil.which("bash"), "git and bash required")
@@ -73,7 +73,7 @@ class InstallTest(unittest.TestCase):
 
     def test_behind_remote_and_pull_hook(self):
         self.run_install(self.a, "install", "--no-fetch")
-        with open(self.b / "fp-control.md", "a") as f:
+        with open(self.b / "skills" / "fp-control" / "SKILL.md", "a") as f:
             f.write("\n<!-- upstream change -->\n")
         self.git(self.b, "commit", "-qam", "upstream change")
         self.git(self.b, "push", "-q", "origin", "HEAD:main")
@@ -98,7 +98,7 @@ class InstallTest(unittest.TestCase):
             f.write("local work\n")
         self.git(self.a, "add", "README.local")
         self.git(self.a, "commit", "-qm", "local commit")
-        with open(self.b / "fp-control.md", "a") as f:
+        with open(self.b / "skills" / "fp-control" / "SKILL.md", "a") as f:
             f.write("\n<!-- upstream change -->\n")
         self.git(self.b, "commit", "-qam", "upstream change")
         self.git(self.b, "push", "-q", "origin", "HEAD:main")

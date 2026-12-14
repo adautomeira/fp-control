@@ -2,6 +2,14 @@
 
 Schema versions of the `.fpa.yaml` format (the `fp_control` key). Both skills read every version listed here; `/fp-control` always saves with the current one.
 
+## Plugin 1.0.0 — Claude Code plugin — 2026-12-14
+
+Not a schema change — `.fpa.yaml` files are unaffected.
+
+- The repository is now a Claude Code plugin and its own marketplace (`.claude-plugin/`): `/plugin marketplace add adautomeira/fp-control`, then `/plugin install fp-control@fp-control`. Updates come through `/plugin marketplace update fp-control` and are offered only when `version` in `.claude-plugin/plugin.json` is bumped on the `release` branch, which the marketplace installs from.
+- The skills moved to `skills/fp-control/SKILL.md` and `skills/fp-control-html/SKILL.md`. Both look for assets and references in the plugin first (`${CLAUDE_PLUGIN_ROOT}`), then in the repository, then in `~/.fp-control/`.
+- `install.sh` reads the skills from their new location; what it installs and where is unchanged.
+
 ## Skill structure — 2026-11-07
 
 Not a schema change — `.fpa.yaml` files are unaffected.

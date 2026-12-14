@@ -25,7 +25,29 @@ This repository includes two files that help AI agents understand how to work wi
 
 Other platforms (Cursor, Windsurf) do not auto-load `CLAUDE.md`: ask the agent to read `agents.md`, or run `install.sh` yourself.
 
-## Installing
+## Installing as a Claude Code plugin
+
+In Claude Code, this repository is its own plugin marketplace. No clone, no script:
+
+```
+/plugin marketplace add adautomeira/fp-control
+/plugin install fp-control@fp-control
+```
+
+The skills are then `/fp-control:fp-control` and `/fp-control:fp-control-html` (Claude Code prefixes plugin skills with the plugin name), and they still trigger on their own when you talk about function points or ask for a report. The assets and references ship inside the plugin: nothing goes to `~/.fp-control/`.
+
+**Updating:** `/plugin marketplace update fp-control`, or turn on auto-update for the marketplace in `/plugin`. The plugin is installed from the `release` branch, not `main` (see `.claude-plugin/marketplace.json`), and an update is offered only when `version` in its `.claude-plugin/plugin.json` changes. Work merged on `main` reaches nobody until it is released. Restart Claude Code after an update.
+
+**Releasing (maintainers):**
+
+1. On `main`, bump `version` in `.claude-plugin/plugin.json` (semver: patch for fixes, minor for new behaviour, major when existing `.fpa.yaml` files or commands break) and add a matching entry to `CHANGELOG.md`, in the same commit.
+2. Fast-forward `release` to that commit: `git push origin main:release`. Never commit on `release` directly.
+
+Releasing without a version bump ships nothing to existing installs, and new installs would get different files under the same version number: always bump.
+
+**Already installed with `install.sh`?** Run `bash install.sh uninstall` first, otherwise you get two copies of each skill (`/fp-control` from `~/.claude/commands` and `/fp-control:fp-control` from the plugin) that drift apart.
+
+## Installing with install.sh (Cursor, Windsurf, other agents)
 
 `install.sh` installs both skills and the report assets and tells you exactly what it did. It needs bash and standard Unix tools (`awk`, `sed`, `cksum`); `git` is used for the sync checks and the hooks, and without it `install.sh` still installs, just without them.
 
@@ -89,7 +111,7 @@ Reads any `.fpa.yaml` (development or enhancement, single-file or split) and pro
 
 - **Style**: the skill asks about accent color and starting theme unless the file has a `report_style` block, and offers to save your choice there so later reports reuse it without asking.
 - **Languages**: labels for English and Brazilian Portuguese (`en`, `pt-BR`) are built in; for other languages the agent passes a small JSON file of translated labels. Numbers and dates follow the chosen language.
-- **No shell?** Agents without a shell (e.g. on Windows without WSL or Git Bash) build the same report with their file tools: copy the template and append the YAML verbatim, as described in `fp-control-html.md`.
+- **No shell?** Agents without a shell (e.g. on Windows without WSL or Git Bash) build the same report with their file tools: copy the template and append the YAML verbatim, as described in `skills/fp-control-html/SKILL.md`.
 
 The entire session is conducted in the language the user writes in. The HTML report is generated in the same language.
 
@@ -113,10 +135,11 @@ The report is the validator: it re-applies the IFPUG complexity tables to every 
 
 | Path | Contents |
 |------|----------|
-| `fp-control.md`, `fp-control-html.md` | The two skills |
+| `skills/fp-control/SKILL.md`, `skills/fp-control-html/SKILL.md` | The two skills |
+| `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `agents.md`, `CLAUDE.md` | Instructions for AI agents (see [Project files for AI agents](#project-files-for-ai-agents)) |
 | `install.sh` | Installer and status check (bash) |
-| `references/` | `yaml-schema.md` (Step 8 file formats), `enhancement-mode.md` (Steps E1–E9) and `design-advisor.md` (when to ask "why" and how to give architecture observations without touching the count) — read by `fp-control.md` only when needed, installed to `~/.fp-control/references/` |
+| `references/` | `yaml-schema.md` (Step 8 file formats), `enhancement-mode.md` (Steps E1–E9) and `design-advisor.md` (when to ask "why" and how to give architecture observations without touching the count) — read by the `fp-control` skill only when needed, installed to `~/.fp-control/references/` |
 | `assets/` | Report template, `fpa.sh` (builder), `fpa.py` (optional validator) — installed to `~/.fp-control/` |
 | `examples/` | A small development count and an enhancement of it (schema 1.2) — valid inputs for trying the report |
 | `tests/` | Regression tests for `fpa.py`, `fpa.sh` and `install.sh` (python3 + PyYAML, git): `python3 -m unittest discover tests` |

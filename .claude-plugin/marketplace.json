@@ -1,0 +1,19 @@
+{
+  "name": "fp-control",
+  "description": "Function Point Analysis skills for Claude Code.",
+  "owner": {
+    "name": "Adauto Meira",
+    "url": "https://github.com/adautomeira"
+  },
+  "plugins": [
+    {
+      "name": "fp-control",
+      "source": {
+        "source": "github",
+        "repo": "adautomeira/fp-control",
+        "ref": "release"
+      },
+      "description": "IFPUG Function Point Analysis (/fp-control) and HTML report (/fp-control-html)."
+    }
+  ]
+}

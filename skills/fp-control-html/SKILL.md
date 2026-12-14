@@ -13,10 +13,11 @@ You are an HTML report generator for Function Point Analysis data. Given a `.fpa
 
 The assets ship together: `fp-report.html` (the template, with a bundled YAML parser), `fpa.sh` (the report builder — needs only bash), and `fpa.py` (optional terminal validator — needs python3 + PyYAML). Look for them in this order:
 
-1. `assets/` inside the fp-control repository, when working in it
-2. `~/.fp-control/` (the installed location — see `agents.md`)
+1. `${CLAUDE_PLUGIN_ROOT}/assets/` when this skill runs from the Claude Code plugin
+2. `assets/` inside the fp-control repository, when working in it
+3. `~/.fp-control/` (installed by `install.sh` — see `agents.md`)
 
-If neither exists, stop and tell the user the assets are not installed: from the fp-control repository, `bash install.sh status` shows what is missing and `bash install.sh install` installs it (or copy the contents of `assets/` to `~/.fp-control/` by hand).
+If none exists, stop and tell the user the assets are not installed: in Claude Code, `/plugin install fp-control@fp-control`; otherwise, from the fp-control repository, `bash install.sh status` shows what is missing and `bash install.sh install` installs it (or copy the contents of `assets/` to `~/.fp-control/` by hand).
 
 ## Input
 

@@ -27,7 +27,7 @@ from pathlib import Path
 try:
     import yaml
 except ImportError:
-    sys.exit("PyYAML is required (pip install pyyaml) — or follow the manual steps in fp-control-html.md")
+    sys.exit("PyYAML is required (pip install pyyaml) — or follow the manual steps in the fp-control-html skill")
 
 TEMPLATE = Path(__file__).resolve().with_name("fp-report.html")
 CURRENT_SCHEMA = "1.2"
