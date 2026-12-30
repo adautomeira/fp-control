@@ -28,7 +28,7 @@ source=<path of this repository>
 file <full path of an installed file>
 ```
 
-There is one `file` line per installed file. The installed skills read `commit` and `repository` to tell whether they are outdated, from any folder and without this checkout. Keep the hash here only: do not write it into the skill files (they would no longer match their source) or into an agent's memory (other agents cannot read it). Records written by the former `install.sh` also have `platforms=` and `dests=` lines and a checksum between `file` and the path; ignore those.
+There is one `file` line per installed file. The installed skills read `commit` and `repository` to tell whether they are outdated, from any folder and without this checkout. Keep the hash here only: do not write it into the skill files (they would no longer match their source) or into an agent's memory (other agents cannot read it). Records written by the former `install.sh` also have `platforms=` and `dests=` lines and a checksum between `file` and the path; ignore those. `source` is informational: the clone may have been moved or deleted since, so never rely on that path.
 
 ### Check the status (read-only)
 
@@ -47,11 +47,12 @@ When you read this file inside this repository:
 
 On the user's go-ahead:
 
-1. Pick the platforms: those in the record, else the ones the user has. Name them before you copy.
-2. Copy the files unchanged; do not retype, summarize, or reformat them. **Never overwrite an edited file without asking about that file**: show what differs and let the user choose.
-3. Compare every copied file with its source.
-4. Write the install record. Keep listing edited files the user chose to keep.
-5. Report which files you installed, updated, or kept, and remind the user to restart open agent sessions.
+1. If this clone is in a temporary folder, tell the user that updating needs a clone, and suggest keeping one in a permanent place. Installed files work without it.
+2. Pick the platforms: those in the record, else the ones the user has. Name them before you copy.
+3. Copy the files unchanged; do not retype, summarize, or reformat them. **Never overwrite an edited file without asking about that file**: show what differs and let the user choose.
+4. Compare every copied file with its source.
+5. Write the install record. Keep listing edited files the user chose to keep.
+6. Report which files you installed, updated, or kept, and remind the user to restart open agent sessions.
 
 **If you cannot write outside the workspace**, say so plainly and give the user the list of files to copy and where. Do not claim the skills are installed when they are not.
 

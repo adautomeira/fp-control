@@ -85,7 +85,10 @@ To see the checks in the terminal (e.g. after editing a file), run `bash <assets
 
 ## After generating
 
-Tell the user the output path. If the report shows a **Consistency checks** box (the template lists any item whose stored complexity/FP disagrees with the IFPUG tables, and any stored total that differs from the recomputed one), summarize those findings in one or two lines and suggest fixing the `.fpa.yaml` with `/fp-control`. The box also lists file-format problems such as a trailing `---`.
+Tell the user the output path, then report on consistency. The report shows a **Consistency checks** box when it finds a problem: an item whose stored complexity/FP disagrees with the IFPUG tables, a stored total that differs from the recomputed one, or a file-format problem such as a trailing `---`. The box is drawn in the browser, so it is not in the `.html` file for you to read:
+
+- Run `check` as described above. If it reports problems, summarize them in one or two lines and suggest fixing the `.fpa.yaml` with `/fp-control`.
+- If `check` cannot run (exit status 2, or no shell), say that you have not validated the file. Ask the user to open the report and tell you whether the box appears and what it lists; no box means no problems were found.
 
 ---
 
