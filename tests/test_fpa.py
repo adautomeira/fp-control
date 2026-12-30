@@ -233,6 +233,10 @@ class ReportTest(unittest.TestCase):
                              + text.replace("</script", "<\\/script") + "</script>\n")
             self.assertEqual(html, expected)
 
+    def test_powershell_script_is_ascii(self):
+        # PowerShell 5.1 misreads other characters in a script without a byte-order mark
+        self.assertTrue((ROOT / "assets" / "fpa.ps1").read_bytes().isascii())
+
     def test_template_scripts_cannot_end_early(self):
         # the template's own inline scripts must not contain sequences that end a script element
         for body in re.findall(r"<script>(.*?)</script>", self.TEMPLATE, re.S):
