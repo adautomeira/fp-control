@@ -292,7 +292,7 @@ Read `references/enhancement-mode.md` in full and follow Steps E1–E9 from ther
 1. `references/` inside the fp-control repository, when working in it
 2. `~/.fp-control/references/` (the installed location — see `agents.md`)
 
-If neither exists, stop and tell the user the references are not installed: `bash install.sh status` in the fp-control repository shows what is missing and `bash install.sh install` installs it. The same two locations hold `references/yaml-schema.md`.
+If neither exists, stop and tell the user the references are not installed: install them from the fp-control repository as described in its `agents.md`, or copy `references/` to `~/.fp-control/references/` by hand. The same two locations hold `references/yaml-schema.md`.
 
 ---
 

@@ -2,18 +2,11 @@
 
 ## Installation — always visible to the user
 
-The two skills work best installed as global commands, with the report assets and reference files in `~/.fp-control/`. Installing writes files outside this repository, so it is **never silent**: always tell the user what the status is and what you are about to do.
+The two skills work best installed as global commands, with the report assets and reference files in `~/.fp-control/`. You do the installing, with whatever file tools or shell you have: it is a plain file copy and needs no script. It writes files outside this repository, so it is **never silent**: always tell the user what the status is and what you are about to do.
 
-When you read this file inside this repository:
+`~` is the user's home directory (`%USERPROFILE%` on Windows).
 
-1. **Check the status (read-only).** Run `bash install.sh status`. It compares the installed copies with this checkout and this checkout with `origin/main` (it runs `git fetch`; add `--no-fetch` if the network is unavailable). Tell the user the result in one or two lines — lead with the sync state, e.g. *"fp-control: ✔ in sync with origin/main (2b7b307); installed copies up to date"* or *"fp-control is 2 commits behind origin/main — run `git pull`"*.
-2. **Everything up to date** (exit status 0): nothing else to do.
-3. **Something is missing or outdated** (exit status 1): say which files, and ask the user whether to install or update — unless they already asked you to. If the checkout is behind `origin/main`, suggest `git pull` first so the newest version is installed.
-4. **Install on the user's go-ahead:** `bash install.sh install`. By default it installs for every agent platform found on the machine and repeats the platforms of the previous install; limit it with `--platform claude|cursor|windsurf` or add `--dest <dir>` for another agent. It keeps installed files the user edited (unless `--force`), records what it installed in `~/.fp-control/INSTALLED`, and adds git `post-merge` and `post-rewrite` hooks that print the status after every `git pull`, merging or rebasing (`--no-hook` to skip). Report its summary to the user and remind them to restart open agent sessions.
-
-**If you cannot run shell commands or write outside the workspace**, say so plainly and give the user the command to run themselves (in Claude Code: `! bash install.sh install`), or the manual copy steps below. Do not claim the skills are installed when they are not.
-
-Manual installation (what `install.sh` does):
+### Where the files go
 
 | Platform | Skill locations |
 |----------|-----------------------|
@@ -23,7 +16,51 @@ Manual installation (what `install.sh` does):
 | Any other agent | Both files in the platform's global instructions or memories directory |
 | All platforms (report assets and references) | `~/.fp-control/` — every file in `assets/` (`fp-report.html`, `fpa.sh`, `fpa.py`, `LICENSE-js-yaml`), and `references/` as `~/.fp-control/references/` (`yaml-schema.md`, `enhancement-mode.md`, `design-advisor.md`) |
 
-Other commands: `bash install.sh uninstall` removes what was installed (keeping edited files unless `--force`), and `bash install.sh --help` lists every option.
+### The install record
+
+`~/.fp-control/INSTALLED` is a text file listing what was installed and from which commit:
+
+```
+commit=<short hash of the checkout, or unknown>
+installed_at=<UTC time, e.g. 2026-12-30T22:00:00Z>
+source=<path of this repository>
+file <full path of an installed file>
+```
+
+There is one `file` line per installed file. Records written by the former `install.sh` also have `platforms=` and `dests=` lines and a checksum between `file` and the path; ignore those.
+
+### Check the status (read-only)
+
+When you read this file inside this repository:
+
+1. If git and the network are available, run `git fetch` and see whether the checkout is behind `origin/main`.
+2. Compare each installed file with its source in this checkout. Take the installed files from the record; without a record, look in the locations above for the platforms this user has. Ignore line-ending differences (CRLF/LF) in every comparison. Each file is one of:
+   - **up to date** — same as the source.
+   - **not installed** — the file is missing.
+   - **update available** — differs from the source, but matches the version in the recorded commit (`git show <commit>:<source path>`).
+   - **edited** — differs from both. If you cannot make the second comparison (no git, no record, unknown commit), treat the file as edited.
+3. Tell the user the result in one or two lines, e.g. *"fp-control: in sync with origin/main (2b7b307); installed copies up to date"* or *"fp-control is 2 commits behind origin/main — run `git pull`"*. If everything is up to date, there is nothing else to do.
+4. Otherwise say which files are missing or outdated, and ask whether to install or update, unless the user already asked you to. If the checkout is behind, suggest `git pull` first.
+
+### Install or update
+
+On the user's go-ahead:
+
+1. Pick the platforms: those in the record, else the ones the user has. Name them before you copy.
+2. Copy the files unchanged; do not retype, summarize, or reformat them. **Never overwrite an edited file without asking about that file**: show what differs and let the user choose.
+3. Compare every copied file with its source.
+4. Write the install record. Keep listing edited files the user chose to keep.
+5. Report which files you installed, updated, or kept, and remind the user to restart open agent sessions.
+
+**If you cannot write outside the workspace**, say so plainly and give the user the list of files to copy and where. Do not claim the skills are installed when they are not.
+
+### Uninstall
+
+On request, show the files in the record, ask about any that were edited, then delete those files and the record. Remove `~/.fp-control/references/` and `~/.fp-control/` only if they are empty. Delete nothing that is not in the record.
+
+### Leftover git hooks from `install.sh`
+
+The former `install.sh` added `post-merge` and `post-rewrite` hooks to this checkout. They call a script that no longer exists, so every `git pull` prints an error. If a hook in the directory given by `git rev-parse --git-path hooks` contains `added by install.sh`, offer to delete it. Leave any other hook alone.
 
 ## How to use
 

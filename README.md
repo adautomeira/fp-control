@@ -23,46 +23,23 @@ This repository includes two files that help AI agents understand how to work wi
 - **`agents.md`** — vendor-agnostic instructions: what the skills do, how to invoke them, and how to install them (always visibly — the agent reports the status and asks before installing). Any agent on any platform can read this file.
 - **`CLAUDE.md`** — Claude Code's project context file. Claude Code loads it automatically whenever you open this directory, which causes it to also load `agents.md` via the `@agents.md` import. `agents.md` then tells Claude Code to check the install status and report whether the skills are installed and current; once installed, `/fp-control` and `/fp-control-html` are available as commands in every Claude Code session.
 
-Other platforms (Cursor, Windsurf) do not auto-load `CLAUDE.md`: ask the agent to read `agents.md`, or run `install.sh` yourself.
+Other platforms (Cursor, Windsurf) do not auto-load `CLAUDE.md`: ask the agent to read `agents.md`.
 
 ## Installing
 
-`install.sh` installs both skills and the report assets and tells you exactly what it did. It needs bash and standard Unix tools (`awk`, `sed`, `cksum`); `git` is used for the sync checks and the hooks, and without it `install.sh` still installs, just without them.
+Installing is a plain file copy, so it works on Windows, macOS, and Linux with any agent that can write files. Clone this repository, open it in your agent, and ask:
 
-```sh
-bash install.sh status      # what is installed, and is this checkout in sync with origin/main?
-bash install.sh install     # install or update (asks nothing; your agent asks you first)
-bash install.sh uninstall   # remove what was installed, and the git hooks
-```
+> Read agents.md and install fp-control.
 
-- **`status`** installs nothing. It runs `git fetch` to compare this checkout with `origin/main` (`--no-fetch` skips it) and lists every installed file as up to date, not installed, update available, or edited since install. Exit status: 0 when everything is up to date and the checkout is not behind, 1 when something needs doing.
-- **`install`**, the first time, installs for every agent platform found on the machine (`~/.claude`, `~/.cursor`, `~/.codeium/windsurf`), or only the ones you name with `--platform claude,cursor,windsurf`, plus any `--dest <dir>`. Later `install` and `status` runs reuse the platforms recorded last time; pass `--platform`/`--dest` again to change them. The report assets always go to `~/.fp-control/`. It records the installed files and their checksums in `~/.fp-control/INSTALLED`, so it can tell an **update from GitHub** apart from a copy **you edited** after installing; edited copies are kept unless you pass `--force`.
-- **`uninstall`** removes the recorded files and the git hooks. Files you edited since the install are kept unless you pass `--force`.
+The agent tells you what is installed and what is out of date, and asks before it copies anything. It keeps files you edited unless you agree to replace them, and records what it installed in `~/.fp-control/INSTALLED`. Ask it to uninstall and it removes only those files.
 
-| Platform | Installed to |
-|----------|-------------|
-| Claude Code | `~/.claude/commands/fp-control.md` and `~/.claude/commands/fp-control-html.md` |
-| Cursor | `~/.cursor/rules/fp-control.mdc` and `~/.cursor/rules/fp-control-html.mdc` |
-| Windsurf | `~/.codeium/windsurf/memories/fp-control.md` and `~/.codeium/windsurf/memories/fp-control-html.md` |
-| Any other agent | `--dest <dir>`, or paste each file's contents as a system prompt or custom skill |
-| All platforms (report assets and references) | `~/.fp-control/` — every file in `assets/`, and `references/` as `~/.fp-control/references/` |
-
-Through an agent, installing is never silent: when an agent reads `agents.md` in this repository it runs `install.sh status`, tells you the result, and asks before installing or updating. Agents that cannot run commands or write outside the workspace say so and give you the command to run.
-
-**Without bash** (e.g. Windows without WSL or Git Bash), copy the files by hand to the locations above: the two skill files (renamed to `.mdc` for Cursor) everything in `assets/` to `~/.fp-control/`, and `references/` to `~/.fp-control/references/`.
+**By hand:** copy the files to the locations in [`agents.md`](agents.md#where-the-files-go). For an agent that is not listed, paste each skill file's contents as a system prompt or custom skill.
 
 ## Staying up to date
 
-Installed skills are copies, so they do not change by themselves. `install.sh` keeps you informed at the two moments that matter:
+Installed skills are copies, so they do not change by themselves. Run `git pull`, then ask your agent to update fp-control.
 
-- **When GitHub has something new** — `install.sh status` fetches `origin/main` and says whether your checkout is **✔ in sync**, behind (run `git pull`), ahead (not pushed), or diverged.
-- **Right after `git pull`** — `install.sh install` adds git `post-merge` and `post-rewrite` hooks to the checkout it runs from, so every pull — merging, fast-forwarding, or rebasing (`git pull --rebase`) — ends with one line such as:
-
-  ```
-  fp-control: ✔ in sync with origin/main (2b7b307) — 1 installed file(s) need an update: bash ~/Documents/fp-control/install.sh install
-  ```
-
-  Git hooks are not copied by `git clone`, so another checkout gets the hooks only when you run `install.sh install` there. Skip them with `install --no-hook`; an existing hook of your own is never overwritten. The hooks don't fetch, so they compare with `origin/main` as of that pull.
+**Installed with the former `install.sh`?** Your installed files keep working, and your agent can update them. The script also added git hooks to your checkout that now print an error after `git pull`: ask your agent to remove them, or delete `post-merge` and `post-rewrite` from `.git/hooks/` if they contain `added by install.sh`.
 
 After updating, check the schema changes in [`CHANGELOG.md`](CHANGELOG.md): saved `.fpa.yaml` files from older versions still load, and re-saving them with `/fp-control` upgrades them.
 
@@ -115,11 +92,10 @@ The report is the validator: it re-applies the IFPUG complexity tables to every 
 |------|----------|
 | `fp-control.md`, `fp-control-html.md` | The two skills |
 | `agents.md`, `CLAUDE.md` | Instructions for AI agents (see [Project files for AI agents](#project-files-for-ai-agents)) |
-| `install.sh` | Installer and status check (bash) |
 | `references/` | `yaml-schema.md` (Step 8 file formats), `enhancement-mode.md` (Steps E1–E9) and `design-advisor.md` (when to ask "why" and how to give architecture observations without touching the count) — read by `fp-control.md` only when needed, installed to `~/.fp-control/references/` |
 | `assets/` | Report template, `fpa.sh` (builder), `fpa.py` (optional validator) — installed to `~/.fp-control/` |
 | `examples/` | A small development count and an enhancement of it (schema 1.2) — valid inputs for trying the report |
-| `tests/` | Regression tests for `fpa.py`, `fpa.sh` and `install.sh` (python3 + PyYAML, git): `python3 -m unittest discover tests` |
+| `tests/` | Regression tests for `fpa.py` and `fpa.sh` (python3 + PyYAML): `python3 -m unittest discover tests` |
 | `CHANGELOG.md` | Schema versions, tooling changes, and migration notes |
 | `LICENSE` | MIT, with a request to reference this repository in forks |
 
