@@ -28,7 +28,7 @@ eiq:
 afp:                                    # omit entire key if Step 5 was skipped
   gsc:
     - {id: 1, name: "Data Communications", score: <n>}
-    # ... all 14, ids 1-14, with the names in the Step 5 table
+    # ... all 14, ids 1-14, with the English names from the Step 5 table in fp-control.md
   id: <sum of scores>
   vaf: <0.65 + id * 0.01>
   afp: <ufp * vaf>

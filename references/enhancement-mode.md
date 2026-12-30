@@ -225,7 +225,7 @@ updated_ufp: <baseline_ufp + add_fp + chg_after_fp - chg_before_fp - del_fp>
 afp:                                           # omit if Step E6 was skipped
   gsc:
     - {id: 1, name: "Data Communications", score: <n>}
-    # ... all 14, ids 1-14, with the names in the Step 5 table
+    # ... all 14, ids 1-14, with the English names from the Step 5 table in fp-control.md
   id: <sum>
   vaf: <0.65 + id * 0.01>                      # VAF_after, 2 decimals
   afp: <round(updated_ufp * vaf)>              # application AFP after the enhancement

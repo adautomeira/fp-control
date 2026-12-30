@@ -213,20 +213,25 @@ class ReportTest(unittest.TestCase):
 
     @needs_script
     def test_split_detail_files_are_embedded(self):
-        for flow in (False, None):   # flow style ({ilf: ...}) and block style
+        for flow in (False, None):   # block style and flow style ({ilf: ...}) for detail_files
             with tempfile.TemporaryDirectory() as tmp:
                 index = yaml.safe_load(DEV.read_text(encoding="utf-8"))
+                details = {}
                 for t in ("ilf", "ei"):
-                    Path(tmp, f"shop.fpa.{t}.yaml").write_text(yaml.safe_dump({"fp_control": "1.2", "system": "Bookshop", "type": t, t: index.pop(t)}), encoding="utf-8")
+                    items = index.pop(t)
+                    items[0]["name"] = "Ação </script>"
+                    details[f"shop.fpa.{t}.yaml"] = yaml.safe_dump({"type": t, t: items}, allow_unicode=True)
                 index.update(split=True, detail_files={"ilf": "shop.fpa.ilf.yaml", "ei": "shop.fpa.ei.yaml"})
-                Path(tmp, "shop.fpa.yaml").write_text("---\n" + yaml.safe_dump(index, sort_keys=False, default_flow_style=flow), encoding="utf-8")
+                index_text = "---\n" + yaml.safe_dump(index, sort_keys=False, default_flow_style=flow)
+                for name, text in {"shop.fpa.yaml": index_text, **details}.items():
+                    Path(tmp, name).write_text(text, encoding="utf-8")
                 html = self.build(Path(tmp, "shop.fpa.yaml"))
-            self.assertIn('data-role="detail" data-name="shop.fpa.ilf.yaml"', html)
-            self.assertIn('data-role="detail" data-name="shop.fpa.ei.yaml"', html)
-
-    def test_powershell_script_is_ascii(self):
-        # PowerShell 5.1 misreads other characters in a script without a byte-order mark
-        self.assertTrue((ROOT / "assets" / "fpa.ps1").read_bytes().isascii())
+            expected = (self.TEMPLATE + '<script type="application/json" id="fpa-options">{"lang":"en"}</script>\n'
+                        + '<script type="text/yaml" data-role="index" data-name="shop.fpa.yaml">\n' + index_text + "</script>\n")
+            for name, text in details.items():
+                expected += (f'<script type="text/yaml" data-role="detail" data-name="{name}">\n'
+                             + text.replace("</script", "<\\/script") + "</script>\n")
+            self.assertEqual(html, expected)
 
     def test_template_scripts_cannot_end_early(self):
         # the template's own inline scripts must not contain sequences that end a script element

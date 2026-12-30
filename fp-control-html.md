@@ -96,8 +96,8 @@ Tell the user the output path, then report on consistency. The report shows a **
 
 For reference when answering questions about the report — you do not build any of this.
 
-- **Development report** — tabs: Overview (boundary, chart, UFP table) · one per function type (complexity matrix, item table with the rule applied) · AFP · Effort & Risks · Scope (deferred, rejected, notes).
-- **Enhancement report** — tabs: Overview (scope, Application vs. Project reconciliation, baseline-vs-updated chart) · Added (with conversion functions) · Changed (before / after / Δ) · Deleted · AFP · Effort & Risks (EFP-based) · Scope. For schema 1.1 files it shows the IFPUG EFP, including deletions, and notes that the stored `defp` excluded them.
+- **Development report** — tabs: Overview (boundary, chart, UFP table) · one per function type (complexity matrix, item table with the rule applied) · AFP · Effort & Risks (UFP- and AFP-based; says whether the rates are team data or defaults) · Scope (deferred, rejected, notes).
+- **Enhancement report** — tabs: Overview (scope, Application vs. Project reconciliation, baseline-vs-updated chart) · Added (with conversion functions) · Changed (before / after / Δ) · Deleted · AFP (VAF before and after, EFP adjusted) · Effort & Risks (EFP-based) · Scope. For schema 1.1 files it shows the IFPUG EFP, including deletions, and notes that the stored `defp` excluded them.
 - **Checkpoint files** (`status: partial`) get a "Partial count" badge and a note listing the types counted so far.
 - Tabs with no items are omitted. Tabs have deep links (`report.html#ei`). The viewer's Dark/Light choice is remembered in the browser. **Print** prints all tabs in light mode; **Summary** prints only the Overview.
 
