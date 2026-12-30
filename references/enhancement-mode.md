@@ -2,8 +2,6 @@
 
 Steps E1–E9 for measuring changes to a deployed system. Read this file in full when Mode Detection in `fp-control.md` selects Enhancement Project.
 
-Use this mode when measuring changes to a system that has already been counted and deployed. It follows the IFPUG Enhancement Project counting method: classify every function as Added, Changed, or Deleted; compute the **Enhancement Function Points (EFP)** — the size of the enhancement project — and derive the updated application baseline.
-
 Two numbers come out of this mode, and they answer different questions:
 
 - **EFP** — how big is the *work* of this enhancement? Adds, changes, **and deletions** all count, because removing a function is work too.
@@ -215,39 +213,19 @@ chg:                                           # same id as in baseline_function
   ei:  [{id: ei-NN, name: "<name>", before: {fp: <n>}, after: {ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}}]
   eo:  [{id: eo-NN, name: "<name>", before: {fp: <n>}, after: {ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}}]
   eiq: [{id: eiq-NN, name: "<name>", before: {fp: <n>}, after: {ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}}]
-del:
+del:                                           # same type keys and item shape as baseline_functions
   ilf: [{id: ilf-NN, name: "<name>", fp: <n>}]
-  eif: [{id: eif-NN, name: "<name>", fp: <n>}]
-  ei:  [{id: ei-NN, name: "<name>", fp: <n>}]
-  eo:  [{id: eo-NN, name: "<name>", fp: <n>}]
-  eiq: [{id: eiq-NN, name: "<name>", fp: <n>}]
 cfp:                                           # omit if no conversion functions
   ei:  [{id: cfp-ei-01, name: "<name>", ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}]
   eo:  [{id: cfp-eo-01, name: "<name>", ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}]
-updated_functions:                             # application AFTER — id + name + fp only; no cfp
+updated_functions:                             # application AFTER — same type keys and item shape as baseline_functions; no cfp
   ilf: [{id: ilf-NN, name: "<name>", fp: <n>}]
-  eif: [{id: eif-NN, name: "<name>", fp: <n>}]
-  ei:  [{id: ei-NN, name: "<name>", fp: <n>}]
-  eo:  [{id: eo-NN, name: "<name>", fp: <n>}]
-  eiq: [{id: eiq-NN, name: "<name>", fp: <n>}]
 efp: <add_fp + chg_after_fp + cfp_fp + del_fp>
 updated_ufp: <baseline_ufp + add_fp + chg_after_fp - chg_before_fp - del_fp>
 afp:                                           # omit if Step E6 was skipped
   gsc:
-    - {id: 1,  name: "Data Communications",          score: <n>}
-    - {id: 2,  name: "Distributed Data Processing",  score: <n>}
-    - {id: 3,  name: "Performance",                  score: <n>}
-    - {id: 4,  name: "Heavily Used Configuration",   score: <n>}
-    - {id: 5,  name: "Transaction Rate",             score: <n>}
-    - {id: 6,  name: "Online Data Entry",            score: <n>}
-    - {id: 7,  name: "End-User Efficiency",          score: <n>}
-    - {id: 8,  name: "Online Update",                score: <n>}
-    - {id: 9,  name: "Complex Processing",           score: <n>}
-    - {id: 10, name: "Reusability",                  score: <n>}
-    - {id: 11, name: "Installation Ease",            score: <n>}
-    - {id: 12, name: "Operational Ease",             score: <n>}
-    - {id: 13, name: "Multiple Sites",               score: <n>}
-    - {id: 14, name: "Facilitate Change",            score: <n>}
+    - {id: 1, name: "Data Communications", score: <n>}
+    # ... all 14, ids 1-14, with the names in the Step 5 table
   id: <sum>
   vaf: <0.65 + id * 0.01>                      # VAF_after, 2 decimals
   afp: <round(updated_ufp * vaf)>              # application AFP after the enhancement

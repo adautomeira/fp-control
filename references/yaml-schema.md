@@ -27,20 +27,8 @@ eiq:
   - {id: eiq-01, name: "<name>", ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}
 afp:                                    # omit entire key if Step 5 was skipped
   gsc:
-    - {id: 1,  name: "Data Communications",          score: <n>}
-    - {id: 2,  name: "Distributed Data Processing",  score: <n>}
-    - {id: 3,  name: "Performance",                  score: <n>}
-    - {id: 4,  name: "Heavily Used Configuration",   score: <n>}
-    - {id: 5,  name: "Transaction Rate",             score: <n>}
-    - {id: 6,  name: "Online Data Entry",            score: <n>}
-    - {id: 7,  name: "End-User Efficiency",          score: <n>}
-    - {id: 8,  name: "Online Update",                score: <n>}
-    - {id: 9,  name: "Complex Processing",           score: <n>}
-    - {id: 10, name: "Reusability",                  score: <n>}
-    - {id: 11, name: "Installation Ease",            score: <n>}
-    - {id: 12, name: "Operational Ease",             score: <n>}
-    - {id: 13, name: "Multiple Sites",               score: <n>}
-    - {id: 14, name: "Facilitate Change",            score: <n>}
+    - {id: 1, name: "Data Communications", score: <n>}
+    # ... all 14, ids 1-14, with the names in the Step 5 table
   id: <sum of scores>
   vaf: <0.65 + id * 0.01>
   afp: <ufp * vaf>
@@ -93,42 +81,7 @@ baseline_functions:                   # id + name + fp only — for enhancement 
   ei:  [{id: ei-01,  name: "<name>", fp: <n>}]
   eo:  [{id: eo-01,  name: "<name>", fp: <n>}]
   eiq: [{id: eiq-01, name: "<name>", fp: <n>}]
-afp:                                  # omit entire key if Step 5 was skipped
-  gsc:
-    - {id: 1,  name: "Data Communications",          score: <n>}
-    - {id: 2,  name: "Distributed Data Processing",  score: <n>}
-    - {id: 3,  name: "Performance",                  score: <n>}
-    - {id: 4,  name: "Heavily Used Configuration",   score: <n>}
-    - {id: 5,  name: "Transaction Rate",             score: <n>}
-    - {id: 6,  name: "Online Data Entry",            score: <n>}
-    - {id: 7,  name: "End-User Efficiency",          score: <n>}
-    - {id: 8,  name: "Online Update",                score: <n>}
-    - {id: 9,  name: "Complex Processing",           score: <n>}
-    - {id: 10, name: "Reusability",                  score: <n>}
-    - {id: 11, name: "Installation Ease",            score: <n>}
-    - {id: 12, name: "Operational Ease",             score: <n>}
-    - {id: 13, name: "Multiple Sites",               score: <n>}
-    - {id: 14, name: "Facilitate Change",            score: <n>}
-  id: <sum of scores>
-  vaf: <0.65 + id * 0.01>
-  afp: <ufp * vaf>
-effort:                               # omit if Step 6 was skipped
-  source: "<team|default|short citation>"
-  optimistic:   {hours_per_fp: 8,  total_hours: <n>}
-  typical:      {hours_per_fp: 14, total_hours: <n>}
-  conservative: {hours_per_fp: 20, total_hours: <n>}
-assumptions:                          # omit if none — one string per item
-  - "<assumption or risk>"
-deferred:                             # omit if none — features deferred to a future phase
-  - "<description>"
-rejected:                             # omit if none — features explicitly excluded from scope
-  - "<description>"
-notes:                                # omit if none — stakeholder / negotiation log
-  - {date: "<YYYY-MM-DD>", text: "<note>"}
-report_style:                         # omit unless the user chose a report style
-  accent: "<#hex>"
-  accent_dark: "<#hex>"
-  theme: <light|dark|auto>
+# then afp, effort, assumptions, deferred, rejected, notes and report_style, exactly as in the single-file format
 ```
 
 **Detail files** — `<system-name>.fpa.<type>.yaml` (loaded on demand):

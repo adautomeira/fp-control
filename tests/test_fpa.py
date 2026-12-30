@@ -32,7 +32,8 @@ def find_scripts():
 
 
 SCRIPTS = find_scripts()
-print("Report scripts tested against fpa.py:", ", ".join(SCRIPTS) or "none", file=sys.stderr)
+needs_script = unittest.skipUnless(SCRIPTS, "no report script runs here")
+print("Report scripts tested:", ", ".join(SCRIPTS) or "none", file=sys.stderr)
 
 
 def check(data=None, text=None):
@@ -167,27 +168,32 @@ class EnhChecksTest(unittest.TestCase):
 class ReportTest(unittest.TestCase):
     TEMPLATE = (ROOT / "assets" / "fp-report.html").read_text(encoding="utf-8")
 
-    def build_all(self, src, *opts):
-        """Build a report with fpa.py and every available script; return {builder: output}."""
+    def build(self, src, *opts):
+        """Build a report with every script that runs here, require identical output, and return it."""
+        reports = {}
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "out.html"
-            with contextlib.redirect_stdout(io.StringIO()):
-                fpa.main(["report", str(src), "-o", str(out), *opts])
-            reports = {"fpa.py": out.read_text(encoding="utf-8")}
             for name, command in SCRIPTS.items():
                 subprocess.run([*command, "report", str(src), "-o", str(out), *opts], check=True, capture_output=True)
                 reports[name] = out.read_text(encoding="utf-8")
-            return reports
-
-    def assert_identical(self, reports, msg=None):
+        first = next(iter(reports))
         for name, html in reports.items():
-            self.assertEqual(html, reports["fpa.py"], f"{name} {msg or ''}")
+            self.assertEqual(html, reports[first], f"{name} differs from {first}: {src.name} {opts}")
+        return reports[first]
 
-    def test_reports_are_identical(self):
+    @needs_script
+    def test_report_is_template_options_and_yaml(self):
+        cases = {(): '{"lang":"en"}',
+                 ("--lang", "pt-BR", "--accent-dark", "#818CF8", "--accent", "#0f766e", "--theme", "dark"):
+                     '{"lang":"pt-BR","style":{"theme":"dark","accent":"#0f766e","accent_dark":"#818CF8"}}'}
         for src in (DEV, ENH):
-            for opts in ((), ("--lang", "pt-BR", "--theme", "dark", "--accent", "#0f766e", "--accent-dark", "#818CF8")):
-                self.assert_identical(self.build_all(src, *opts), f"{src.name} {opts}")
+            for opts, options in cases.items():
+                self.assertEqual(self.build(src, *opts), self.TEMPLATE
+                                 + f'<script type="application/json" id="fpa-options">{options}</script>\n'
+                                 + f'<script type="text/yaml" data-role="index" data-name="{src.name}">\n'
+                                 + src.read_text(encoding="utf-8") + "</script>\n")
 
+    @needs_script
     def test_yaml_is_embedded_unchanged_and_escaped(self):
         original = DEV.read_text(encoding="utf-8").replace("Gift cards", "Cartões </ScRiPt> <!-- cards")
         with tempfile.TemporaryDirectory() as tmp:
@@ -195,9 +201,9 @@ class ReportTest(unittest.TestCase):
             src.write_text(original, encoding="utf-8")
             labels = Path(tmp) / "labels.json"
             labels.write_text('{"noData": "Não há </script>"}', encoding="utf-8")
-            reports = self.build_all(src, "--labels", str(labels))
-        self.assert_identical(reports)
-        data = reports["fpa.py"][len(self.TEMPLATE):]
+            html = self.build(src, "--labels", str(labels))
+        data = html[len(self.TEMPLATE):]
+        self.assertIn('id="fpa-labels">{"noData": "Não há <\\/script>"}</script>', data)
         self.assertNotRegex(data, r"(?i)</script(?!>\n)")      # only the block terminators remain
         self.assertNotIn("<!--", data)
         block = data.split('data-role="index" data-name="hostile.fpa.yaml">\n', 1)[1].split("</script>\n", 1)[0]
@@ -205,6 +211,7 @@ class ReportTest(unittest.TestCase):
         restored = re.sub(r"<\\(/script)", r"<\1", block, flags=re.I).replace("<\\!--", "<!--")
         self.assertEqual(restored, original)
 
+    @needs_script
     def test_split_detail_files_are_embedded(self):
         for flow in (False, None):   # flow style ({ilf: ...}) and block style
             with tempfile.TemporaryDirectory() as tmp:
@@ -213,10 +220,9 @@ class ReportTest(unittest.TestCase):
                     Path(tmp, f"shop.fpa.{t}.yaml").write_text(yaml.safe_dump({"fp_control": "1.2", "system": "Bookshop", "type": t, t: index.pop(t)}), encoding="utf-8")
                 index.update(split=True, detail_files={"ilf": "shop.fpa.ilf.yaml", "ei": "shop.fpa.ei.yaml"})
                 Path(tmp, "shop.fpa.yaml").write_text("---\n" + yaml.safe_dump(index, sort_keys=False, default_flow_style=flow), encoding="utf-8")
-                reports = self.build_all(Path(tmp, "shop.fpa.yaml"))
-            self.assert_identical(reports)
-            self.assertIn('data-role="detail" data-name="shop.fpa.ilf.yaml"', reports["fpa.py"])
-            self.assertIn('data-role="detail" data-name="shop.fpa.ei.yaml"', reports["fpa.py"])
+                html = self.build(Path(tmp, "shop.fpa.yaml"))
+            self.assertIn('data-role="detail" data-name="shop.fpa.ilf.yaml"', html)
+            self.assertIn('data-role="detail" data-name="shop.fpa.ei.yaml"', html)
 
     def test_powershell_script_is_ascii(self):
         # PowerShell 5.1 misreads other characters in a script without a byte-order mark

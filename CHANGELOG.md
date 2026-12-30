@@ -2,6 +2,14 @@
 
 Schema versions of the `.fpa.yaml` format (the `fp_control` key). Both skills read every version listed here; `/fp-control` always saves with the current one.
 
+## Leaner skills and tools — 2026-12-30
+
+Not a schema change — `.fpa.yaml` files are unaffected.
+
+- `fpa.py report` is removed. `fpa.sh` and `fpa.ps1` build the same report without Python; `fpa.py` now only runs `check`.
+- The skills and references no longer repeat lists that the agent has already read (GSC names, the EO/EIQ matrix, the shared part of the split format), so each session loads less text.
+- The template no longer reads the JSON data block used before 2026-09-23. Reports already built with it still open: each one carries its own copy of the template.
+
 ## Windows report builder — 2026-12-30
 
 Not a schema change — `.fpa.yaml` files are unaffected.

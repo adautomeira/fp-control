@@ -119,13 +119,7 @@ Input/output pairs that **retrieve data without derived processing** (e.g., sear
 
 Ask: *"What search or read-only lookup operations does your system support?"*
 
-Use the same FTR/DET complexity table as **EO** (IFPUG shares one matrix for EO and EQ — do **not** use the EI table):
-
-| FTR \ DET | 1–5   | 6–19  | 20+   |
-|-----------|-------|-------|-------|
-| 0–1       | Low   | Low   | Avg   |
-| 2–3       | Low   | Avg   | High  |
-| 4+        | Avg   | High  | High  |
+Use the same FTR/DET complexity table as **EO**, directly above (IFPUG shares one matrix for EO and EQ — do **not** use the EI table).
 
 Weights: **Low = 3**, **Avg = 4**, **High = 6**
 

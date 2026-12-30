@@ -195,7 +195,7 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
       beforeFp: 'Before FP', afterRule: 'After — rule applied', afterFp: 'After FP', delta: 'Δ FP', baselineFp: 'Baseline FP',
       conversion: 'Conversion functions (CFP)',
       conversionNote: 'Counted in EFP only — discarded after deployment, not part of the updated application.',
-      vafBefore: 'VAF before (for DEL)', vafAfter: 'VAF after',
+      vafBefore: 'VAF before (for DEL)',
       typeNames: { ilf: 'Internal Logical Files', eif: 'External Interface Files', ei: 'External Inputs', eo: 'External Outputs', eiq: 'External Inquiries' },
       abbr: { ilf: 'ILF', eif: 'EIF', ei: 'EI', eo: 'EO', eiq: 'EIQ' },
       gscNames: null,
@@ -246,7 +246,7 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
       beforeFp: 'PF antes', afterRule: 'Depois — regra aplicada', afterFp: 'PF depois', delta: 'Δ PF', baselineFp: 'PF base',
       conversion: 'Funções de conversão (CFP)',
       conversionNote: 'Contam apenas no EFP — descartadas após a implantação, não fazem parte da aplicação atualizada.',
-      vafBefore: 'VAF antes (para DEL)', vafAfter: 'VAF depois',
+      vafBefore: 'VAF antes (para DEL)',
       typeNames: { ilf: 'Arquivos Lógicos Internos', eif: 'Arquivos de Interface Externa', ei: 'Entradas Externas', eo: 'Saídas Externas', eiq: 'Consultas Externas' },
       abbr: { ilf: 'ILF', eif: 'EIF', ei: 'EI', eo: 'EO', eiq: 'EIQ' },
       gscNames: ['Comunicação de Dados', 'Processamento Distribuído', 'Desempenho', 'Configuração Altamente Utilizada',
@@ -689,7 +689,7 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
 
   // ── Page shell, tabs, theme, print ─────────────────────────────────────
   function render(payload) {
-    var fpa = payload.fpa || payload;
+    var fpa = payload.fpa;
     LANG = payload.lang || document.documentElement.lang || 'en';
     var base = I18N[LANG] || I18N[LANG.split('-')[0]] || I18N.en;
     L = Object.assign({}, I18N.en, base, payload.labels || {});
@@ -790,11 +790,8 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
   // Inside the blocks, fpa.sh writes the two sequences that would end a script element early
   // with a backslash after the "<"; unescapeBlock() removes it again. (Never write those
   // sequences literally in this script — they would end it.)
-  // Legacy: a single type=application/json id=fpa-data payload.
   function unescapeBlock(s) { return s.replace(/<\\(\/script)/gi, '<$1').replace(/<\\!--/g, '<' + '!--'); }
   function readPayload() {
-    var legacy = document.getElementById('fpa-data');
-    if (legacy) return JSON.parse(legacy.textContent);
     var blocks = Array.prototype.slice.call(document.querySelectorAll('script[type="text/yaml"]'));
     if (!blocks.length) return null;
     var opts = {}, node = document.getElementById('fpa-options');

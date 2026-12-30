@@ -6,7 +6,7 @@
 #                      [-o <output.html>]
 #   powershell -NoProfile -ExecutionPolicy Bypass -File fpa.ps1 check <file.fpa.yaml> [--strict]
 #
-# Same options and same output as fpa.sh: keep the two in sync (tests/test_fpa.py compares them).
+# Same options and same output as fpa.sh: keep the two in sync (tests/test_fpa.py compares them where both run).
 # `report` needs only PowerShell 5.1 (part of Windows) or later. It copies the report template
 # and appends the YAML files unchanged - the template parses them in the browser and runs
 # every consistency check, so the data is never converted or re-typed.

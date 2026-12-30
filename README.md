@@ -39,8 +39,6 @@ The agent tells you what is installed and what is out of date, and asks before i
 
 Installed skills are copies, so they do not change by themselves. To check, ask your agent "is fp-control up to date?" from any folder: it compares the commit recorded in `~/.fp-control/INSTALLED` with GitHub. To update, run `git pull` in your clone and ask your agent there to update fp-control.
 
-**Installed with the former `install.sh`?** Your installed files keep working, and your agent can update them. The script also added git hooks to your checkout that now print an error after `git pull`: ask your agent to remove them, or delete `post-merge` and `post-rewrite` from `.git/hooks/` if they contain `added by install.sh`.
-
 After updating, check the schema changes in [`CHANGELOG.md`](CHANGELOG.md): saved `.fpa.yaml` files from older versions still load, and re-saving them with `/fp-control` upgrades them.
 
 ## What the skills cover
@@ -96,7 +94,7 @@ The report is the validator: it re-applies the IFPUG complexity tables to every 
 
 **Optional: terminal validation.** `check` runs `assets/fpa.py check`, which needs **python3 + PyYAML** (`pip install pyyaml`). It prints the same checks plus a few more (stored effort hours, a missing `effort.source`, an outdated schema version) and exits with status 1 on errors (`--strict`: warnings too) — useful for CI, pre-commit hooks, and for agents checking a file right after saving it. Nothing in the skills requires Python; without it, `check` says so and exits with status 2.
 
-`fpa.py report` produces the same report as the two scripts. The IFPUG tables live in both `fpa.py` and `fp-report.html`; the test suite fails if they differ. The template bundles [js-yaml](https://github.com/nodeca/js-yaml) 4.1.0 (MIT, see `assets/LICENSE-js-yaml`).
+The IFPUG tables live in both `fpa.py` and `fp-report.html`; the test suite fails if they differ. The template bundles [js-yaml](https://github.com/nodeca/js-yaml) 4.1.0 (MIT, see `assets/LICENSE-js-yaml`).
 
 ## Repository layout
 

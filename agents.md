@@ -74,28 +74,3 @@ This repository provides two skills:
 **Claude Code** — use `/fp-control` and `/fp-control-html` as slash commands once installed (see above).
 
 **Other agents** — read `fp-control.md` or `fp-control-html.md` directly. `fp-control.md` loads `references/design-advisor.md` (boundary and summary steps), `references/yaml-schema.md` (save step) and `references/enhancement-mode.md` (Enhancement Project Mode) when it needs them; give the agent those files too (or install them).
-
-## What the skills do
-
-**`fp-control`** supports two counting modes:
-
-*Development Project* — counting a new system from scratch:
-1. Define the system boundary
-2. Identify and weight data functions (ILF, EIF)
-3. Identify and weight transaction functions (EI, EO, EIQ)
-4. Calculate Unadjusted Function Points (UFP)
-5. Rate the 14 General System Characteristics and calculate Adjusted Function Points (AFP) (optional)
-6. Produce an effort estimate (optional)
-7. Produce a planning summary — including scope tracking: deferred items, rejected items, and dated negotiation notes
-8. Save the analysis as a `.fpa.yaml` file
-
-*Enhancement Project* — measuring changes to a deployed system:
-1. Load a baseline `.fpa.yaml` (or a known baseline UFP)
-2. Classify existing functions as Unchanged / Changed / Deleted
-3. Count new functions (ADD) and one-time conversion functions (CFP)
-4. Calculate EFP (size of the enhancement: ADD + CHG after + CFP + DEL) and Updated UFP (new application baseline)
-5. Recalculate AFP on the updated baseline (optional)
-6. Produce an effort estimate based on EFP (optional)
-7. Save as a new `.fpa.yaml` with `project_type: enhancement`
-
-**`fp-control-html`** — reads any `.fpa.yaml` (development or enhancement, single-file or split) and generates a self-contained HTML report from a fixed template (`assets/fp-report.html`) — with tabs, charts, dark/light mode, print support, and a **Scope tab** (when present) surfacing deferred items, rejected scope, and stakeholder notes.

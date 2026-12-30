@@ -66,7 +66,7 @@ On Windows, use `fpa.ps1`. It takes the same options and produces an identical f
 powershell -NoProfile -ExecutionPolicy Bypass -File <assets>/fpa.ps1 report <file>.fpa.yaml --lang <tag>
 ```
 
-`fpa.sh` needs only bash and standard Unix tools (Linux, macOS, WSL, Git Bash); `fpa.ps1` needs only PowerShell 5.1, which is part of Windows, or later. If the script cannot run (e.g. company policy blocks it), use the steps under "Without a shell". The script appends the index file and every file listed in `detail_files`, and writes the `.html` next to the input (or to `-o <path>`), printing the output path. `--accent`/`--theme` override the file's `report_style`; omit them to use it. `python3 <assets>/fpa.py report` accepts the same options and produces an identical file.
+`fpa.sh` needs only bash and standard Unix tools (Linux, macOS, WSL, Git Bash); `fpa.ps1` needs only PowerShell 5.1, which is part of Windows, or later. If the script cannot run (e.g. company policy blocks it), use the steps under "Without a shell". The script appends the index file and every file listed in `detail_files`, and writes the `.html` next to the input (or to `-o <path>`), printing the output path. `--accent`/`--theme` override the file's `report_style`; omit them to use it.
 
 ### Without a shell
 
@@ -96,13 +96,10 @@ Tell the user the output path, then report on consistency. The report shows a **
 
 For reference when answering questions about the report — you do not build any of this.
 
-**Development report** — header with UFP (and AFP) badges; tabs: Overview (boundary, stacked bar chart, UFP table with % of UFP, AFP row) · one tab per function type with items (complexity reference matrix with per-cell item counts, item table with Rule applied, subtotal with Low/Avg/High breakdown) · AFP (GSC table, VAF card) · Effort & Risks (UFP- and AFP-based effort, assumptions) · Scope (deferred, rejected, notes newest-first).
-
-**Enhancement report** — header with EFP, Updated UFP (and AFP) badges; tabs: Overview (scope, reconciliation table with Application and Project columns, baseline-vs-updated chart per type) · Added (including conversion functions, if any) · Changed (before / after / Δ) · Deleted · AFP (with VAF before/after and EFP adjusted) · Effort & Risks (EFP-based) · Scope. For schema 1.1 files, the report shows the IFPUG EFP (including deletions) and notes that the stored `defp` excluded them.
-
-**Checkpoint files** (`status: partial`) get a "Partial count" badge and a note listing the types counted so far.
-
-**Shared** — function IDs shown next to names; the effort tab states whether rates are team data or illustrative defaults (`effort.source`); tabs and panels with zero items are omitted; keyboard-accessible tabs with deep links (`report.html#ei`); Dark/Light toggle (the viewer's choice is remembered in the browser); **Print** (all tabs, one per page, always light mode) and **Summary** (Overview only); fully responsive; no external dependencies.
+- **Development report** — tabs: Overview (boundary, chart, UFP table) · one per function type (complexity matrix, item table with the rule applied) · AFP · Effort & Risks · Scope (deferred, rejected, notes).
+- **Enhancement report** — tabs: Overview (scope, Application vs. Project reconciliation, baseline-vs-updated chart) · Added (with conversion functions) · Changed (before / after / Δ) · Deleted · AFP · Effort & Risks (EFP-based) · Scope. For schema 1.1 files it shows the IFPUG EFP, including deletions, and notes that the stored `defp` excluded them.
+- **Checkpoint files** (`status: partial`) get a "Partial count" badge and a note listing the types counted so far.
+- Tabs with no items are omitted. Tabs have deep links (`report.html#ei`). The viewer's Dark/Light choice is remembered in the browser. **Print** prints all tabs in light mode; **Summary** prints only the Overview.
 
 ## Installed version
 
