@@ -274,6 +274,7 @@ Produce a YAML-only `.fpa.yaml` file — no Markdown body. To generate a visual 
 **Validate after saving.** If the fp-control assets are installed (`assets/` in the repository, or `~/.fp-control/`), run:
 
     bash <assets>/fpa.sh check <file>.fpa.yaml
+    powershell -NoProfile -ExecutionPolicy Bypass -File <assets>/fpa.ps1 check <file>.fpa.yaml   # Windows
 
 It re-applies the IFPUG tables to every item, checks every stored total, duplicate IDs and names, and (for enhancements) that every CHG/DEL refers to a baseline function. Fix anything it reports and save again. The check uses python3 + PyYAML; if they are missing it exits with status 2 and says so — then do the same checks by hand, and tell the user that `/fp-control-html` will show them in the report's Consistency checks box.
 

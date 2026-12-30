@@ -21,11 +21,25 @@ DEV = ROOT / "examples" / "bookshop.fpa.yaml"
 ENH = ROOT / "examples" / "bookshop-enhancement-2026-09-20.fpa.yaml"
 
 
+def find_scripts():
+    """Commands for the report scripts that run here: bash, Windows PowerShell 5.1, PowerShell 7."""
+    sh, ps1 = str(ROOT / "assets" / "fpa.sh"), str(ROOT / "assets" / "fpa.ps1")
+    ps_args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1]
+    commands = {"bash": ["bash", sh], "powershell": ["powershell", *ps_args], "pwsh": ["pwsh", *ps_args]}
+    # Run each one: on Windows, `bash` may be the WSL launcher, which cannot open Windows paths.
+    return {name: command for name, command in commands.items()
+            if shutil.which(name) and subprocess.run([*command, "--help"], capture_output=True).returncode == 0}
+
+
+SCRIPTS = find_scripts()
+print("Report scripts tested against fpa.py:", ", ".join(SCRIPTS) or "none", file=sys.stderr)
+
+
 def check(data=None, text=None):
     """Run `fpa.py check` on a dict or raw YAML text; return (exit code, output)."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "case.fpa.yaml"
-        path.write_text(text if text is not None else "---\n" + yaml.safe_dump(data, sort_keys=False, allow_unicode=True))
+        path.write_text(text if text is not None else "---\n" + yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = fpa.main(["check", str(path)])
@@ -33,7 +47,7 @@ def check(data=None, text=None):
 
 
 def load(path):
-    return yaml.safe_load(path.read_text())
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 class TablesTest(unittest.TestCase):
@@ -54,7 +68,7 @@ class TablesTest(unittest.TestCase):
 class ExamplesTest(unittest.TestCase):
     def test_examples_are_clean(self):
         for path in (DEV, ENH):
-            code, out = check(text=path.read_text())
+            code, out = check(text=path.read_text(encoding="utf-8"))
             self.assertEqual(code, 0, out)
             self.assertIn("OK", out)
 
@@ -84,7 +98,7 @@ class DevChecksTest(unittest.TestCase):
         self.assertIn("duplicate EI name 'Create Book'", out)
 
     def test_trailing_document_marker_warns(self):
-        code, out = check(text=DEV.read_text() + "---\n")
+        code, out = check(text=DEV.read_text(encoding="utf-8") + "---\n")
         self.assertEqual(code, 0)
         self.assertIn("ends with '---'", out)
 
@@ -153,31 +167,37 @@ class EnhChecksTest(unittest.TestCase):
 class ReportTest(unittest.TestCase):
     TEMPLATE = (ROOT / "assets" / "fp-report.html").read_text(encoding="utf-8")
 
-    def build_both(self, src, *opts):
-        """Build a report with fpa.sh and fpa.py; return both outputs."""
+    def build_all(self, src, *opts):
+        """Build a report with fpa.py and every available script; return {builder: output}."""
         with tempfile.TemporaryDirectory() as tmp:
-            sh_out, py_out = Path(tmp) / "sh.html", Path(tmp) / "py.html"
-            subprocess.run(["bash", str(ROOT / "assets" / "fpa.sh"), "report", str(src), "-o", str(sh_out), *opts],
-                           check=True, capture_output=True)
+            out = Path(tmp) / "out.html"
             with contextlib.redirect_stdout(io.StringIO()):
-                fpa.main(["report", str(src), "-o", str(py_out), *opts])
-            return sh_out.read_text(encoding="utf-8"), py_out.read_text(encoding="utf-8")
+                fpa.main(["report", str(src), "-o", str(out), *opts])
+            reports = {"fpa.py": out.read_text(encoding="utf-8")}
+            for name, command in SCRIPTS.items():
+                subprocess.run([*command, "report", str(src), "-o", str(out), *opts], check=True, capture_output=True)
+                reports[name] = out.read_text(encoding="utf-8")
+            return reports
 
-    @unittest.skipUnless(shutil.which("bash"), "bash not available")
-    def test_bash_and_python_reports_are_identical(self):
+    def assert_identical(self, reports, msg=None):
+        for name, html in reports.items():
+            self.assertEqual(html, reports["fpa.py"], f"{name} {msg or ''}")
+
+    def test_reports_are_identical(self):
         for src in (DEV, ENH):
-            for opts in ((), ("--lang", "pt-BR", "--theme", "dark", "--accent", "#0f766e")):
-                sh, py = self.build_both(src, *opts)
-                self.assertEqual(sh, py, f"{src.name} {opts}")
+            for opts in ((), ("--lang", "pt-BR", "--theme", "dark", "--accent", "#0f766e", "--accent-dark", "#818CF8")):
+                self.assert_identical(self.build_all(src, *opts), f"{src.name} {opts}")
 
-    @unittest.skipUnless(shutil.which("bash"), "bash not available")
     def test_yaml_is_embedded_unchanged_and_escaped(self):
-        original = DEV.read_text().replace("Gift cards", "Gift </ScRiPt> <!-- cards")
+        original = DEV.read_text(encoding="utf-8").replace("Gift cards", "Cartões </ScRiPt> <!-- cards")
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "hostile.fpa.yaml"
-            src.write_text(original)
-            sh, _ = self.build_both(src)
-        data = sh[len(self.TEMPLATE):]
+            src.write_text(original, encoding="utf-8")
+            labels = Path(tmp) / "labels.json"
+            labels.write_text('{"noData": "Não há </script>"}', encoding="utf-8")
+            reports = self.build_all(src, "--labels", str(labels))
+        self.assert_identical(reports)
+        data = reports["fpa.py"][len(self.TEMPLATE):]
         self.assertNotRegex(data, r"(?i)</script(?!>\n)")      # only the block terminators remain
         self.assertNotIn("<!--", data)
         block = data.split('data-role="index" data-name="hostile.fpa.yaml">\n', 1)[1].split("</script>\n", 1)[0]
@@ -185,18 +205,22 @@ class ReportTest(unittest.TestCase):
         restored = re.sub(r"<\\(/script)", r"<\1", block, flags=re.I).replace("<\\!--", "<!--")
         self.assertEqual(restored, original)
 
-    @unittest.skipUnless(shutil.which("bash"), "bash not available")
     def test_split_detail_files_are_embedded(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            index = yaml.safe_load(DEV.read_text())
-            for t in ("ilf", "ei"):
-                Path(tmp, f"shop.fpa.{t}.yaml").write_text(yaml.safe_dump({"fp_control": "1.2", "system": "Bookshop", "type": t, t: index.pop(t)}))
-            index.update(split=True, detail_files={"ilf": "shop.fpa.ilf.yaml", "ei": "shop.fpa.ei.yaml"})
-            Path(tmp, "shop.fpa.yaml").write_text("---\n" + yaml.safe_dump(index, sort_keys=False))
-            sh, py = self.build_both(Path(tmp, "shop.fpa.yaml"))
-        self.assertEqual(sh, py)
-        self.assertIn('data-role="detail" data-name="shop.fpa.ilf.yaml"', sh)
-        self.assertIn('data-role="detail" data-name="shop.fpa.ei.yaml"', sh)
+        for flow in (False, None):   # flow style ({ilf: ...}) and block style
+            with tempfile.TemporaryDirectory() as tmp:
+                index = yaml.safe_load(DEV.read_text(encoding="utf-8"))
+                for t in ("ilf", "ei"):
+                    Path(tmp, f"shop.fpa.{t}.yaml").write_text(yaml.safe_dump({"fp_control": "1.2", "system": "Bookshop", "type": t, t: index.pop(t)}), encoding="utf-8")
+                index.update(split=True, detail_files={"ilf": "shop.fpa.ilf.yaml", "ei": "shop.fpa.ei.yaml"})
+                Path(tmp, "shop.fpa.yaml").write_text("---\n" + yaml.safe_dump(index, sort_keys=False, default_flow_style=flow), encoding="utf-8")
+                reports = self.build_all(Path(tmp, "shop.fpa.yaml"))
+            self.assert_identical(reports)
+            self.assertIn('data-role="detail" data-name="shop.fpa.ilf.yaml"', reports["fpa.py"])
+            self.assertIn('data-role="detail" data-name="shop.fpa.ei.yaml"', reports["fpa.py"])
+
+    def test_powershell_script_is_ascii(self):
+        # PowerShell 5.1 misreads other characters in a script without a byte-order mark
+        self.assertTrue((ROOT / "assets" / "fpa.ps1").read_bytes().isascii())
 
     def test_template_scripts_cannot_end_early(self):
         # the template's own inline scripts must not contain sequences that end a script element

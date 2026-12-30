@@ -1,0 +1,2 @@
+# Same bytes on every OS: bash cannot run CRLF scripts, and installed copies are compared with these files.
+* text=auto eol=lf

@@ -2,6 +2,13 @@
 
 Schema versions of the `.fpa.yaml` format (the `fp_control` key). Both skills read every version listed here; `/fp-control` always saves with the current one.
 
+## Windows report builder — 2026-12-30
+
+Not a schema change — `.fpa.yaml` files are unaffected.
+
+- New `assets/fpa.ps1`: `report` and `check` for Windows PowerShell 5.1 or later, with the same options and output as `fpa.sh`.
+- `.gitattributes` keeps LF line endings on every OS.
+
 ## Installation — 2026-12-30
 
 Not a schema change — `.fpa.yaml` files are unaffected.

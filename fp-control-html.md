@@ -11,7 +11,7 @@ You are an HTML report generator for Function Point Analysis data. Given a `.fpa
 
 ## Locate the assets
 
-The assets ship together: `fp-report.html` (the template, with a bundled YAML parser), `fpa.sh` (the report builder — needs only bash), and `fpa.py` (optional terminal validator — needs python3 + PyYAML). Look for them in this order:
+The assets ship together: `fp-report.html` (the template, with a bundled YAML parser), `fpa.sh` and `fpa.ps1` (the report builder, for bash and for Windows PowerShell — neither needs anything else), and `fpa.py` (optional terminal validator — needs python3 + PyYAML). Look for them in this order:
 
 1. `assets/` inside the fp-control repository, when working in it
 2. `~/.fp-control/` (the installed location — see `agents.md`)
@@ -60,7 +60,13 @@ The report is built by **copying** the template and appending the `.fpa.yaml` fi
 bash <assets>/fpa.sh report <file>.fpa.yaml --lang <tag> [--labels <labels.json>] [--accent '#hex'] [--accent-dark '#hex'] [--theme light|dark|auto]
 ```
 
-Needs only bash and standard Unix tools (Linux, macOS, WSL, Git Bash). It appends the index file and every file listed in `detail_files`, and writes the `.html` next to the input (or to `-o <path>`), printing the output path. `--accent`/`--theme` override the file's `report_style`; omit them to use it. `python3 <assets>/fpa.py report` accepts the same options and produces an identical file.
+On Windows, use `fpa.ps1`. It takes the same options and produces an identical file; put colors in double quotes (`"#hex"`):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File <assets>/fpa.ps1 report <file>.fpa.yaml --lang <tag>
+```
+
+`fpa.sh` needs only bash and standard Unix tools (Linux, macOS, WSL, Git Bash); `fpa.ps1` needs only PowerShell 5.1, which is part of Windows, or later. If the script cannot run (e.g. company policy blocks it), use the steps under "Without a shell". The script appends the index file and every file listed in `detail_files`, and writes the `.html` next to the input (or to `-o <path>`), printing the output path. `--accent`/`--theme` override the file's `report_style`; omit them to use it. `python3 <assets>/fpa.py report` accepts the same options and produces an identical file.
 
 ### Without a shell
 
@@ -75,7 +81,7 @@ Inside a block, write any `</script` in the file content as `<\/script` and any 
 
 ## Check
 
-To see the checks in the terminal (e.g. after editing a file), run `bash <assets>/fpa.sh check <file>.fpa.yaml`. It runs `fpa.py check`, so it needs python3 + PyYAML; without them it says so, and the report itself shows the same checks.
+To see the checks in the terminal (e.g. after editing a file), run `bash <assets>/fpa.sh check <file>.fpa.yaml`, or `fpa.ps1 check` on Windows. It runs `fpa.py check`, so it needs python3 + PyYAML; without them it says so, and the report itself shows the same checks.
 
 ## After generating
 

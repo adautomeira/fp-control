@@ -14,7 +14,7 @@ The two skills work best installed as global commands, with the report assets an
 | Cursor | `~/.cursor/rules/fp-control.mdc` and `~/.cursor/rules/fp-control-html.mdc` |
 | Windsurf | `~/.codeium/windsurf/memories/fp-control.md` and `~/.codeium/windsurf/memories/fp-control-html.md` |
 | Any other agent | Both files in the platform's global instructions or memories directory |
-| All platforms (report assets and references) | `~/.fp-control/` — every file in `assets/` (`fp-report.html`, `fpa.sh`, `fpa.py`, `LICENSE-js-yaml`), and `references/` as `~/.fp-control/references/` (`yaml-schema.md`, `enhancement-mode.md`, `design-advisor.md`) |
+| All platforms (report assets and references) | `~/.fp-control/` — every file in `assets/` (`fp-report.html`, `fpa.sh`, `fpa.ps1`, `fpa.py`, `LICENSE-js-yaml`), and `references/` as `~/.fp-control/references/` (`yaml-schema.md`, `enhancement-mode.md`, `design-advisor.md`) |
 
 ### The install record
 
