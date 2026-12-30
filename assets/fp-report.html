@@ -176,6 +176,8 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
       chkLegacy: 'Schema 1.1 file: its stored DEFP ({stored}) excluded deletions. This report shows the IFPUG EFP ({calc}).',
       chkUpdatedDerived: 'No updated_functions snapshot in the file — the per-type updated totals were derived from baseline − DEL − CHG(before) + CHG(after) + ADD.',
       chkNotInBaseline: '{block}: {type} “{name}” is not in baseline_functions',
+      chkTypeChange: '{type} “{name}”: type_changed_from “{from}” must be a different type of the same kind (ILF/EIF or EI/EO/EIQ)',
+      chkTypeMoved: '“{name}” must be listed under {type}, its new type, in updated_functions',
       chkAddDup: 'Added {type} “{name}” already exists in the baseline and is not deleted — should it be a CHG?',
       chkDupId: 'Duplicate id “{id}”: {a} and {b}',
       chkDupName: 'Duplicate {type} name “{name}”',
@@ -192,7 +194,7 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
       rAdd: 'Added (ADD)', rChgA: 'Changed — after (CHG after)', rChgB: 'Changed — before (CHG before)',
       rDel: 'Deleted (DEL)', rCfp: 'Conversion (CFP)',
       efpExplain: 'EFP is the size of the enhancement work (added, changed, deleted and conversion functions). Updated UFP is the size of the application after deployment.',
-      beforeFp: 'Before FP', afterRule: 'After — rule applied', afterFp: 'After FP', delta: 'Δ FP', baselineFp: 'Baseline FP',
+      wasType: 'was {type}', beforeFp: 'Before FP', afterRule: 'After — rule applied', afterFp: 'After FP', delta: 'Δ FP', baselineFp: 'Baseline FP',
       conversion: 'Conversion functions (CFP)',
       conversionNote: 'Counted in EFP only — discarded after deployment, not part of the updated application.',
       vafBefore: 'VAF before (for DEL)',
@@ -227,6 +229,8 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
       chkLegacy: 'Arquivo no esquema 1.1: o DEFP armazenado ({stored}) não incluía exclusões. Este relatório mostra o EFP do IFPUG ({calc}).',
       chkUpdatedDerived: 'O arquivo não tem updated_functions — os totais atualizados por tipo foram derivados de base − DEL − CHG(antes) + CHG(depois) + ADD.',
       chkNotInBaseline: '{block}: {type} “{name}” não está em baseline_functions',
+      chkTypeChange: '{type} “{name}”: type_changed_from “{from}” deve ser outro tipo da mesma categoria (ILF/EIF ou EI/EO/EIQ)',
+      chkTypeMoved: '“{name}” deve estar em {type}, seu novo tipo, em updated_functions',
       chkAddDup: '{type} incluída “{name}” já existe na base e não foi excluída — deveria ser uma CHG?',
       chkDupId: 'Id duplicado “{id}”: {a} e {b}',
       chkDupName: 'Nome de {type} duplicado “{name}”',
@@ -243,7 +247,7 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
       rAdd: 'Incluídas (ADD)', rChgA: 'Alteradas — depois (CHG depois)', rChgB: 'Alteradas — antes (CHG antes)',
       rDel: 'Excluídas (DEL)', rCfp: 'Conversão (CFP)',
       efpExplain: 'O EFP mede o tamanho do trabalho da melhoria (funções incluídas, alteradas, excluídas e de conversão). O UFP atualizado é o tamanho da aplicação após a implantação.',
-      beforeFp: 'PF antes', afterRule: 'Depois — regra aplicada', afterFp: 'PF depois', delta: 'Δ PF', baselineFp: 'PF base',
+      wasType: 'era {type}', beforeFp: 'PF antes', afterRule: 'Depois — regra aplicada', afterFp: 'PF depois', delta: 'Δ PF', baselineFp: 'PF base',
       conversion: 'Funções de conversão (CFP)',
       conversionNote: 'Contam apenas no EFP — descartadas após a implantação, não fazem parte da aplicação atualizada.',
       vafBefore: 'VAF antes (para DEL)',
@@ -355,7 +359,10 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
   }
   function isV12(fpa) { return String(fpa.fp_control || '') >= '1.2'; }
   function pairsOf(map) { return TYPES.map(function (type) { return { type: type, items: map[type] }; }); }
-  function nameCell(e) { return td([e.name, e.id != null ? el('span', { class: 'fid', text: e.id }) : null, flag(e.mismatch)]); }
+  function nameCell(e) {
+    return td([e.name, e.id != null ? el('span', { class: 'fid', text: e.id }) : null,
+      e.oldType ? el('span', { class: 'fid', text: '(' + t('wasType', { type: L.abbr[e.oldType] || e.oldType }) + ')' }) : null, flag(e.mismatch)]);
+  }
 
   // ── Building blocks ────────────────────────────────────────────────────
   function table(head, rows, opts) {
@@ -567,8 +574,8 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
       addE[type] = add[type].map(function (it) { return evaluate(type, it); });
       cfpE[type] = cfp[type].map(function (it) { return evaluate(type, it); });
       chgE[type] = chg[type].map(function (it) {
-        var a = evaluate(type, Object.assign({ name: it.name }, it.after || {}));
-        a.before = num((it.before || {}).fp) || 0; return a;
+        var a = evaluate(type, Object.assign({ id: it.id, name: it.name }, it.after || {}));
+        a.before = num((it.before || {}).fp) || 0; a.oldType = it.type_changed_from; return a;
       });
     });
     var ADD = total(addE, function (e) { return e.storedFp; }), CFP = total(cfpE, function (e) { return e.storedFp; });
@@ -584,8 +591,13 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
         del[type].forEach(function (f) { delNames[type + '|' + f.name] = 1; });
       });
       [['chg', chg], ['del', del]].forEach(function (b) {
-        TYPES.forEach(function (type) {
-          b[1][type].forEach(function (it) {
+        TYPES.forEach(function (newType) {
+          b[1][newType].forEach(function (it) {
+            var type = it.type_changed_from || newType;   // look up the type it had before
+            if (it.type_changed_from !== undefined && (type === newType || !TYPE_INFO[type] || TYPE_INFO[type].key !== TYPE_INFO[newType].key)) {
+              issues.push(t('chkTypeChange', { type: L.abbr[newType], name: it.name, from: type }));
+              return;
+            }
             var known = it.id != null ? baseIds[type + '|' + it.id] : baseNames[type + '|' + (it.renamed_from || it.name)];
             if (!known && !baseNames[type + '|' + (it.renamed_from || it.name)]) issues.push(t('chkNotInBaseline', { block: b[0], type: L.abbr[type], name: it.name }));
           });
@@ -599,7 +611,15 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
       checkIds(pairsOf(baseF), isV12(fpa));
     }
     checkIds(TYPES.map(function (type) { return { type: type, items: add[type].concat(cfp[type]) }; }), isV12(fpa));
-    if (updF) checkIds(pairsOf(updF), true);
+    if (updF) {
+      checkIds(pairsOf(updF), true);
+      TYPES.forEach(function (type) {
+        chg[type].forEach(function (it) {
+          if (it.type_changed_from && !updF[type].some(function (f) { return it.id != null ? f.id === it.id : f.name === it.name; }))
+            issues.push(t('chkTypeMoved', { type: L.abbr[type], name: it.name }));
+        });
+      });
+    }
     var EFP = ADD + CHGA + CFP + DEL;
     var updatedUfp = (baselineUfp || 0) + ADD + CHGA - CHGB - DEL;
     checkTotal(t('updatedUfp'), fpa.updated_ufp, updatedUfp);
@@ -636,9 +656,15 @@ td.rule { font-size: .82rem; color: var(--muted); white-space: nowrap; }
     if (count(cfpE)) recon.push(rrow(t('rCfp'), count(cfpE), '—', signed(CFP, '+')));
     recon.push(el('tr', { class: 'total' }, td(t('total')), td(''), td(t('updatedUfp') + ' ' + fmt(updatedUfp), 'num'), td(t('efp') + ' ' + fmt(EFP), 'num')));
 
+    // FP that changed functions had under this type before (a function may have come from another type)
+    function chgBefore(type) {
+      return TYPES.reduce(function (s, now) {
+        return s + sumFp(chgE[now], function (e) { return (e.oldType || now) === type ? e.before : 0; });
+      }, 0);
+    }
     var perType = TYPES.map(function (type) {
       var a = baseF ? sumFp(baseF[type]) : 0;
-      var b = updF ? sumFp(updF[type]) : a - sumFp(del[type]) - sumFp(chgE[type], function (e) { return e.before; })
+      var b = updF ? sumFp(updF[type]) : a - sumFp(del[type]) - chgBefore(type)
         + sumFp(chgE[type], function (e) { return e.storedFp; }) + sumFp(addE[type], function (e) { return e.storedFp; });
       return { key: type, label: L.abbr[type], a: a, b: b };
     });

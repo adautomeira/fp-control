@@ -49,6 +49,8 @@ Unchanged functions are neither counted nor subtracted — they affect neither E
 
 **Renames:** a function whose only change is its name is **not** a CHG — it keeps its ID and FP, and only its name changes in `updated_functions`. If the rename comes with a real change (new RET/DET), record it in `chg` under the same ID with the new name and `renamed_from: "<old name>"`.
 
+**Type changes:** when the change gives a function another type (an EIQ that starts showing a calculated value becomes an EO; an EIF the system starts maintaining becomes an ILF), it is one CHG, not DEL + ADD. Record it in `chg` under its **new** type with `type_changed_from: <old type>`, its baseline FP in `before`, and the new count, rated with the new type's table, in `after`. It keeps its ID, and `updated_functions` lists it under the new type: that list, not the ID prefix, gives a function's type. Types change only between ILF and EIF, or among EI, EO and EIQ. If the function already had the other type before this enhancement, the baseline was wrong: tell the user, and correct the baseline instead of recording a CHG.
+
 ---
 
 ### Step E3 — Classify Transaction Functions
@@ -65,7 +67,7 @@ When a baseline function is being replaced by a new one (e.g. two catalogs merge
 
 Ask: *"Are there any new data or transaction functions being introduced by this enhancement?"*
 
-Count new ILF, EIF, EI, EO, and EIQ using the same complexity tables as Steps 2 and 3. Give each new function the next free ID of its type (after the highest ID in the baseline, including IDs of functions deleted in this or earlier enhancements — IDs are never reused).
+Count new ILF, EIF, EI, EO, and EIQ using the same complexity tables as Steps 2 and 3. Give each new function the next free ID of its type (after the highest ID with that prefix in the baseline, including IDs of functions deleted in this or earlier enhancements — IDs are never reused).
 
 Then ask: *"Does this enhancement need any one-time data conversion or migration functionality (e.g. migrating records from an old structure into a new one)?"*
 
@@ -165,7 +167,7 @@ Produce a YAML-only `.fpa.yaml` file — no Markdown body. To generate a visual 
 The enhancement file carries two compact snapshots (id + name + fp only):
 
 - `baseline_functions` — the application **before** this enhancement (used for the reconciliation and the report's baseline-vs-updated chart)
-- `updated_functions` — the application **after** this enhancement: baseline minus `del`, with `chg` entries at their `after.fp`, plus `add`. Conversion functions are **not** included. This is what the next enhancement loads (Step E1), so it never has to open any prior file in the chain.
+- `updated_functions` — the application **after** this enhancement: baseline minus `del`, with `chg` entries at their `after.fp` (under their new type, if it changed), plus `add`. Conversion functions are **not** included. This is what the next enhancement loads (Step E1), so it never has to open any prior file in the chain.
 
 Check before saving: the sum of `updated_functions` must equal `updated_ufp`, and every `chg`/`del` ID must exist in `baseline_functions`. Then validate with `fpa.py check` as described in Step 8.
 
@@ -207,7 +209,7 @@ add:                                           # omit a type key (or use []) whe
   ei:  [{id: ei-NN, name: "<name>", ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}]
   eo:  [{id: eo-NN, name: "<name>", ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}]
   eiq: [{id: eiq-NN, name: "<name>", ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}]
-chg:                                           # same id as in baseline_functions; add renamed_from: "<old>" if the name changed
+chg:                                           # same id as in baseline_functions; add renamed_from: "<old>" if the name changed, type_changed_from: <old type> if the type did
   ilf: [{id: ilf-NN, name: "<name>", before: {fp: <n>}, after: {ret: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}}]
   eif: [{id: eif-NN, name: "<name>", before: {fp: <n>}, after: {ret: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}}]
   ei:  [{id: ei-NN, name: "<name>", before: {fp: <n>}, after: {ftr: <n>, det: <n>, complexity: <Low|Avg|High>, fp: <n>}}]

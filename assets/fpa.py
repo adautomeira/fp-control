@@ -227,6 +227,16 @@ def key_of(t, it):
     return (t, it.get("id")) if it.get("id") else (t, "name:" + str(it.get("name")))
 
 
+def old_type(t, it):
+    """The type a chg entry had before the enhancement (type_changed_from), or its current type."""
+    return it.get("type_changed_from") or t
+
+
+def valid_type_change(t, old):
+    # data functions (ILF, EIF) cannot become transactions (EI, EO, EIQ), or the reverse
+    return old in TYPES and old != t and (TYPE_INFO[old][1] == TYPE_INFO[t][1])
+
+
 def check_enh(fpa, notes):
     add, chg, dele, cfp = by_type(fpa.get("add")), by_type(fpa.get("chg")), by_type(fpa.get("del")), by_type(fpa.get("cfp"))
     for t in TYPES:
@@ -253,8 +263,13 @@ def check_enh(fpa, notes):
         base_keys = {key_of(t, i) for t in TYPES for i in base_f[t]}
         base_names = {(t, i.get("name")) for t in TYPES for i in base_f[t]}
         for block, items in (("chg", chg), ("del", dele)):
-            for t in TYPES:
-                for it in items[t]:
+            for new in TYPES:
+                for it in items[new]:
+                    t = old_type(new, it)
+                    if t != new or "type_changed_from" in it:
+                        if not valid_type_change(new, t):
+                            notes.error(f"{block}: {new.upper()} '{it.get('name')}': type_changed_from '{t}' must be a different type of the same kind (ILF/EIF or EI/EO/EIQ)")
+                            continue
                     if key_of(t, it) not in base_keys and (t, it.get("renamed_from", it.get("name"))) not in base_names:
                         notes.error(f"{block}: {t.upper()} '{it.get('name')}' ({it.get('id', 'no id')}) is not in baseline_functions")
         removed = {(t, i.get("name")) for t in TYPES for i in dele[t]}
@@ -276,6 +291,11 @@ def check_enh(fpa, notes):
         upd = by_type(fpa["updated_functions"])
         check_total("updated_functions (sum)", sum(fp_of(i) for t in TYPES for i in upd[t]), updated, notes)
         check_ids([(t, upd[t]) for t in TYPES], notes, "updated_functions", require=True)
+        for t in TYPES:
+            keys = {key_of(t, i) for i in upd[t]}
+            for it in chg[t]:
+                if it.get("type_changed_from") and key_of(t, it) not in keys:
+                    notes.error(f"updated_functions: '{it.get('name')}' ({it.get('id', 'no id')}) must be listed under {t.upper()}, its new type")
     elif str(fpa.get("fp_control")) >= "1.2":
         notes.error("updated_functions missing — the next enhancement needs it to load the application after this one")
     check_ids([(t, add[t] + cfp[t]) for t in TYPES], notes, "add/cfp", require=str(fpa.get("fp_control")) >= "1.2")

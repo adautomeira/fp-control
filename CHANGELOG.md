@@ -2,6 +2,14 @@
 
 Schema versions of the `.fpa.yaml` format (the `fp_control` key). Both skills read every version listed here; `/fp-control` always saves with the current one.
 
+## Type changes in enhancements — 2026-12-30
+
+Schema 1.2 gains one optional field; existing files stay valid.
+
+- `type_changed_from` on a `chg` entry records a function whose type changed (e.g. an EIQ that starts showing a calculated value becomes an EO). It is one CHG under the new type and keeps its ID. Until now it had to be DEL + ADD, which overstated EFP by the function's old size.
+- `check` and the report verify that the function existed under the old type and is listed under the new one in `updated_functions`. The report shows the old type next to the name. Copies installed before this change report such a function as missing from the baseline.
+- The report's Changed tab now shows function IDs, as the other tabs do.
+
 ## Leaner skills and tools — 2026-12-30
 
 Not a schema change — `.fpa.yaml` files are unaffected.

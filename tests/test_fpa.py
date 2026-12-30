@@ -164,6 +164,41 @@ class EnhChecksTest(unittest.TestCase):
         d["afp"]["efp_adjusted"] = 28
         self.assertIn("afp.efp_adjusted: stored 28, recomputed 29", check(d)[1])
 
+    def type_change(self):
+        """The example with one more change: eiq-02 (View Order, 4 FP) starts showing a calculated total, so it becomes an EO."""
+        d = load(ENH)
+        d["chg"]["eo"].append({"id": "eiq-02", "name": "View Order", "type_changed_from": "eiq", "before": {"fp": 4},
+                               "after": {"ftr": 2, "det": 13, "complexity": "Avg", "fp": 5}})
+        moved = d["updated_functions"]["eiq"].pop(1)
+        d["updated_functions"]["eo"].append(dict(moved, fp=5))
+        d.update(efp=33, updated_ufp=75)
+        d.pop("afp"); d.pop("effort")
+        return d
+
+    def test_type_change(self):
+        code, out = check(self.type_change())
+        self.assertEqual(code, 0, out)
+        self.assertIn("efp 33, updated_ufp 75", out)
+        self.assertIn("OK", out)
+
+    def test_type_change_must_name_the_old_type(self):
+        d = self.type_change()
+        del d["chg"]["eo"][1]["type_changed_from"]
+        self.assertIn("EO 'View Order' (eiq-02) is not in baseline_functions", check(d)[1])
+        d["chg"]["eo"][1]["type_changed_from"] = "ei"
+        self.assertIn("EI 'View Order' (eiq-02) is not in baseline_functions", check(d)[1])
+
+    def test_type_change_stays_within_data_or_transactions(self):
+        for old in ("ilf", "eo", "report"):
+            d = self.type_change()
+            d["chg"]["eo"][1]["type_changed_from"] = old
+            self.assertIn(f"'View Order': type_changed_from '{old}' must be a different type", check(d)[1])
+
+    def test_type_change_moves_in_updated_functions(self):
+        d = self.type_change()
+        d["updated_functions"]["eiq"].append(d["updated_functions"]["eo"].pop())
+        self.assertIn("'View Order' (eiq-02) must be listed under EO", check(d)[1])
+
 
 class ReportTest(unittest.TestCase):
     TEMPLATE = (ROOT / "assets" / "fp-report.html").read_text(encoding="utf-8")
