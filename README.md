@@ -99,6 +99,14 @@ The report is the validator: it re-applies the IFPUG complexity tables to every 
 | `CHANGELOG.md` | Schema versions, tooling changes, and migration notes |
 | `LICENSE` | MIT, with a request to reference this repository in forks |
 
+## Contributing
+
+fp-control is vendor-agnostic and OS-agnostic, and contributions must keep it that way:
+
+- The skills and reference files must not depend on any one agent's features, variables, or paths.
+- Everything the skills need must be possible on Windows, macOS, and Linux without installing a shell or a language runtime. Scripts are welcome as shortcuts, not as the only way.
+- Packaging for a specific vendor (plugins, marketplaces, extensions) belongs in a fork or a separate repository.
+
 ## License
 
 MIT — free to use, copy, modify, and distribute. If you fork or derive a project from this work, include a visible reference to the [original repository](https://github.com/adautomeira/fp-control) in your README or documentation.
