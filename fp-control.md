@@ -306,3 +306,7 @@ If neither exists, stop and tell the user the references are not installed: inst
 - Accept partial information — record it as an assumption and carry on.
 - If the user provides a list of entities or features upfront, classify them yourself and ask only for confirmation.
 - Keep the running tally visible as you go so the user can track progress.
+
+## Installed version
+
+Only when the user asks whether fp-control is up to date: read `commit` and `repository` from `~/.fp-control/INSTALLED`, and compare `commit` with the newest commit on the repository's `main` branch (`git ls-remote <repository> refs/heads/main`, or the repository's web page). The recorded hash may be shortened. If they match, it is up to date. If not, `<repository>/compare/<commit>...main` lists what changed: it is outdated only if a skill file, `assets/` or `references/` changed. To update, follow `agents.md` in the fp-control repository. If the record or the network is unavailable, say you cannot tell.

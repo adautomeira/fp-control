@@ -94,3 +94,7 @@ For reference when answering questions about the report — you do not build any
 **Checkpoint files** (`status: partial`) get a "Partial count" badge and a note listing the types counted so far.
 
 **Shared** — function IDs shown next to names; the effort tab states whether rates are team data or illustrative defaults (`effort.source`); tabs and panels with zero items are omitted; keyboard-accessible tabs with deep links (`report.html#ei`); Dark/Light toggle (the viewer's choice is remembered in the browser); **Print** (all tabs, one per page, always light mode) and **Summary** (Overview only); fully responsive; no external dependencies.
+
+## Installed version
+
+Only when the user asks whether fp-control is up to date: read `commit` and `repository` from `~/.fp-control/INSTALLED`, and compare `commit` with the newest commit on the repository's `main` branch (`git ls-remote <repository> refs/heads/main`, or the repository's web page). The recorded hash may be shortened. If they match, it is up to date. If not, `<repository>/compare/<commit>...main` lists what changed: it is outdated only if a skill file, `assets/` or `references/` changed. To update, follow `agents.md` in the fp-control repository. If the record or the network is unavailable, say you cannot tell.

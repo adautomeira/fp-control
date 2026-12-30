@@ -21,13 +21,14 @@ The two skills work best installed as global commands, with the report assets an
 `~/.fp-control/INSTALLED` is a text file listing what was installed and from which commit:
 
 ```
-commit=<short hash of the checkout, or unknown>
+commit=<full hash of the checkout, or unknown>
+repository=<web address of the origin remote, e.g. https://github.com/adautomeira/fp-control>
 installed_at=<UTC time, e.g. 2026-12-30T22:00:00Z>
 source=<path of this repository>
 file <full path of an installed file>
 ```
 
-There is one `file` line per installed file. Records written by the former `install.sh` also have `platforms=` and `dests=` lines and a checksum between `file` and the path; ignore those.
+There is one `file` line per installed file. The installed skills read `commit` and `repository` to tell whether they are outdated, from any folder and without this checkout. Keep the hash here only: do not write it into the skill files (they would no longer match their source) or into an agent's memory (other agents cannot read it). Records written by the former `install.sh` also have `platforms=` and `dests=` lines and a checksum between `file` and the path; ignore those.
 
 ### Check the status (read-only)
 

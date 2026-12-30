@@ -7,6 +7,7 @@ Schema versions of the `.fpa.yaml` format (the `fp_control` key). Both skills re
 Not a schema change — `.fpa.yaml` files are unaffected.
 
 - `install.sh` is removed, because it needed bash and so left out Windows users without WSL or Git Bash. Agents now install, update, and uninstall with their own file tools, following `agents.md`. Edited copies are still kept unless you agree to replace them.
+- The install record now includes the repository address, and both skills can use it to tell you whether they are up to date, from any folder.
 - **If you used `install.sh`:** installed files keep working, and agents can read the existing `~/.fp-control/INSTALLED`. The git hooks it added now print an error after `git pull`; delete `post-merge` and `post-rewrite` from `.git/hooks/` if they contain `added by install.sh`, or ask your agent to.
 
 ## Skill structure — 2026-11-07

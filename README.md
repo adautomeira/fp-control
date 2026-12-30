@@ -37,7 +37,7 @@ The agent tells you what is installed and what is out of date, and asks before i
 
 ## Staying up to date
 
-Installed skills are copies, so they do not change by themselves. Run `git pull`, then ask your agent to update fp-control.
+Installed skills are copies, so they do not change by themselves. To check, ask your agent "is fp-control up to date?" from any folder: it compares the commit recorded in `~/.fp-control/INSTALLED` with GitHub. To update, run `git pull` in your clone and ask your agent there to update fp-control.
 
 **Installed with the former `install.sh`?** Your installed files keep working, and your agent can update them. The script also added git hooks to your checkout that now print an error after `git pull`: ask your agent to remove them, or delete `post-merge` and `post-rewrite` from `.git/hooks/` if they contain `added by install.sh`.
 
