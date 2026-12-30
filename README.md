@@ -74,17 +74,23 @@ The entire session is conducted in the language the user writes in. The HTML rep
 
 `assets/fpa.sh` (Linux, macOS, WSL, Git Bash) and `assets/fpa.ps1` (Windows) are the main tools. They take the same options and produce identical reports. `fpa.sh` needs only bash and standard Unix tools; `fpa.ps1` needs only PowerShell 5.1, which is part of Windows, or later.
 
+**Linux, macOS, WSL, Git Bash:**
+
 ```sh
 bash assets/fpa.sh report examples/bookshop.fpa.yaml               # → examples/bookshop.html
-bash assets/fpa.sh report my-system.fpa.yaml --lang pt-BR --theme dark
+bash assets/fpa.sh report my-system.fpa.yaml --lang pt-BR --theme dark --accent '#0f766e'
 bash assets/fpa.sh check  my-system.fpa.yaml                       # optional, see below
 ```
 
-On Windows, put colors in double quotes (`--accent "#0f766e"`):
+**Windows** (PowerShell):
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File assets\fpa.ps1 report examples\bookshop.fpa.yaml
+powershell -NoProfile -ExecutionPolicy Bypass -File assets\fpa.ps1 report examples\bookshop.fpa.yaml   # → examples\bookshop.html
+powershell -NoProfile -ExecutionPolicy Bypass -File assets\fpa.ps1 report my-system.fpa.yaml --lang pt-BR --theme dark --accent "#0f766e"
+powershell -NoProfile -ExecutionPolicy Bypass -File assets\fpa.ps1 check  my-system.fpa.yaml            # optional, see below
 ```
+
+`-ExecutionPolicy Bypass` applies to that one run only; Windows often blocks scripts without it. Put colors in double quotes, which work in both PowerShell and Command Prompt.
 
 The report is the validator: it re-applies the IFPUG complexity tables to every item and checks stored totals (UFP, EFP, Updated UFP, AFP, EFP adjusted), duplicate IDs and names, enhancement cross-references (every CHG/DEL must exist in the baseline), and file format, listing any problem in a **Consistency checks** box.
 
