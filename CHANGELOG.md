@@ -2,6 +2,12 @@
 
 Schema versions of the `.fpa.yaml` format (the `fp_control` key). Both skills read every version listed here; `/fp-control` always saves with the current one.
 
+## Enhancement filenames — 2026-12-30
+
+Not a schema change — existing files keep their names and stay valid.
+
+- The default filename of an enhancement count now includes the time (`<system>-enhancement-2026-12-30-2132.fpa.yaml`). With the date alone, a second count on the same day would overwrite the first.
+
 ## Bug fixes in enhancements — 2026-12-30
 
 Not a schema change — `.fpa.yaml` files are unaffected.

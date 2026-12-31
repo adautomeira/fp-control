@@ -162,7 +162,7 @@ Collect assumptions, deferred, rejected, and notes explicitly before saving, fol
 
 Ask: *"Would you like to save this enhancement analysis as a YAML file?"*
 
-If yes, use the default filename `<system-name-in-kebab-case>-enhancement-<YYYY-MM-DD>.fpa.yaml`.
+If yes, use the default filename `<system-name-in-kebab-case>-enhancement-<YYYY-MM-DD-HHMM>.fpa.yaml`, with the local date and time of the save (e.g. `2026-12-30-2132`), so a second count on the same day gets its own file. Use the same timestamp in the detail files. When editing a saved count, keep its filename.
 
 Produce a YAML-only `.fpa.yaml` file — no Markdown body. To generate a visual HTML report from the saved file, use `/fp-control-html`.
 
@@ -179,9 +179,9 @@ If the total number of add + chg + cfp functions exceeds 50, apply a split forma
 # enhancement index (split mode) — replaces add/chg/cfp blocks with pointers:
 split: true
 detail_files:
-  add: "<system-name>-enhancement-<YYYY-MM-DD>.fpa.add.yaml"
-  chg: "<system-name>-enhancement-<YYYY-MM-DD>.fpa.chg.yaml"
-  cfp: "<system-name>-enhancement-<YYYY-MM-DD>.fpa.cfp.yaml"   # omit if no conversion functions
+  add: "<system-name>-enhancement-<YYYY-MM-DD-HHMM>.fpa.add.yaml"
+  chg: "<system-name>-enhancement-<YYYY-MM-DD-HHMM>.fpa.chg.yaml"
+  cfp: "<system-name>-enhancement-<YYYY-MM-DD-HHMM>.fpa.cfp.yaml"   # omit if no conversion functions
 ```
 
 Each detail file starts with `fp_control`, `system`, and `type: <add|chg|cfp>`, followed by one block with the same key and structure as in the single-file schema below.

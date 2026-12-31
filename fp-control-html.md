@@ -27,7 +27,7 @@ The user provides a `.fpa.yaml` filename. Both development and enhancement files
 Replace the `.fpa.yaml` suffix with `.html`, in the same directory:
 
 - `my-system.fpa.yaml` → `my-system.html`
-- `my-system-enhancement-2026-06-06.fpa.yaml` → `my-system-enhancement-2026-06-06.html`
+- `my-system-enhancement-2026-06-06-1430.fpa.yaml` → `my-system-enhancement-2026-06-06-1430.html`
 
 ## Language
 
