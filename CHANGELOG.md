@@ -2,6 +2,12 @@
 
 Schema versions of the `.fpa.yaml` format (the `fp_control` key). Both skills read every version listed here; `/fp-control` always saves with the current one.
 
+## Bug fixes in enhancements — 2026-12-30
+
+Not a schema change — `.fpa.yaml` files are unaffected.
+
+- Enhancement counts now have a rule for bug fixes: restoring behavior that was already required is not a CHG. Before, "any processing change is a CHG" would have counted them.
+
 ## Type changes in enhancements — 2026-12-30
 
 Schema 1.2 gains one optional field; existing files stay valid.

@@ -47,6 +47,8 @@ A function is **Changed** whenever its data (a new, removed or altered DET or RE
 
 Unchanged functions are neither counted nor subtracted — they affect neither EFP nor the Updated UFP.
 
+**Bug fixes:** a fix that only makes a function do what it was already required to do is corrective maintenance, not a CHG, even though its processing changes. Leave it out of EFP and list it in `assumptions`. If the same work also changes what the user asked for (a new field shown, a new rule), count that part as a CHG. When it is unclear whether the behavior was already required, ask the user.
+
 **Renames:** a function whose only change is its name is **not** a CHG — it keeps its ID and FP, and only its name changes in `updated_functions`. If the rename comes with a real change (new RET/DET), record it in `chg` under the same ID with the new name and `renamed_from: "<old name>"`.
 
 **Type changes:** when the change gives a function another type (an EIQ that starts showing a calculated value becomes an EO; an EIF the system starts maintaining becomes an ILF), it is one CHG, not DEL + ADD. Record it in `chg` under its **new** type with `type_changed_from: <old type>`, its baseline FP in `before`, and the new count, rated with the new type's table, in `after`. It keeps its ID, and `updated_functions` lists it under the new type: that list, not the ID prefix, gives a function's type. Types change only between ILF and EIF, or among EI, EO and EIQ. If the function already had the other type before this enhancement, the baseline was wrong: tell the user, and correct the baseline instead of recording a CHG.
