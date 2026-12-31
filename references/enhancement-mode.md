@@ -162,7 +162,7 @@ Collect assumptions, deferred, rejected, and notes explicitly before saving, fol
 
 Ask: *"Would you like to save this enhancement analysis as a YAML file?"*
 
-If yes, use the default filename `<system-name-in-kebab-case>-enhancement-<YYYY-MM-DD-HHMM>.fpa.yaml`, with the local date and time of the save (e.g. `2026-12-30-2132`), so a second count on the same day gets its own file. Use the same timestamp in the detail files. When editing a saved count, keep its filename.
+If yes, agree on the filename as described in Step 8. When there is no standard to follow, suggest `<system-name-in-kebab-case>-enhancement-<YYYY-MM-DD-HHMM>.fpa.yaml` (local time of the save): the time keeps two counts from the same day apart.
 
 Produce a YAML-only `.fpa.yaml` file — no Markdown body. To generate a visual HTML report from the saved file, use `/fp-control-html`.
 
@@ -176,12 +176,13 @@ Check before saving: the sum of `updated_functions` must equal `updated_ufp`, an
 If the total number of add + chg + cfp functions exceeds 50, apply a split format: produce an index file plus separate detail files. The `del` block always stays in the index (name + fp only, always small), and so do both snapshots. In the index, replace the full `add`, `chg`, and `cfp` blocks with a `split: true` flag and pointers:
 
 ```yaml
-# enhancement index (split mode) — replaces add/chg/cfp blocks with pointers:
+# enhancement index (split mode) — replaces add/chg/cfp blocks with pointers
+# <index-name> is the index filename without .fpa.yaml:
 split: true
 detail_files:
-  add: "<system-name>-enhancement-<YYYY-MM-DD-HHMM>.fpa.add.yaml"
-  chg: "<system-name>-enhancement-<YYYY-MM-DD-HHMM>.fpa.chg.yaml"
-  cfp: "<system-name>-enhancement-<YYYY-MM-DD-HHMM>.fpa.cfp.yaml"   # omit if no conversion functions
+  add: "<index-name>.fpa.add.yaml"
+  chg: "<index-name>.fpa.chg.yaml"
+  cfp: "<index-name>.fpa.cfp.yaml"   # omit if no conversion functions
 ```
 
 Each detail file starts with `fp_control`, `system`, and `type: <add|chg|cfp>`, followed by one block with the same key and structure as in the single-file schema below.

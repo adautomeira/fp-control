@@ -57,7 +57,7 @@ report_style:                         # omit unless the user chose a report styl
 
 Produce one **index file** and up to five **detail files** (one per function type, omit if the type has zero functions).
 
-**Index file** — `<system-name>.fpa.yaml` (always small, always loaded):
+**Index file** — `<index-name>.fpa.yaml`, the filename agreed in Step 8 (always small, always loaded):
 
 ```yaml
 ---
@@ -70,11 +70,11 @@ split: true
 status: partial                       # checkpoints only — omit when the count is complete
 counted_types: [ilf, ei]              # checkpoints only — types finished so far
 detail_files:
-  ilf: "<system-name>.fpa.ilf.yaml"    # omit key if type has 0 functions
-  eif: "<system-name>.fpa.eif.yaml"
-  ei:  "<system-name>.fpa.ei.yaml"
-  eo:  "<system-name>.fpa.eo.yaml"
-  eiq: "<system-name>.fpa.eiq.yaml"
+  ilf: "<index-name>.fpa.ilf.yaml"    # omit key if type has 0 functions
+  eif: "<index-name>.fpa.eif.yaml"
+  ei:  "<index-name>.fpa.ei.yaml"
+  eo:  "<index-name>.fpa.eo.yaml"
+  eiq: "<index-name>.fpa.eiq.yaml"
 baseline_functions:                   # id + name + fp only — for enhancement baseline loading and per-type totals
   ilf: [{id: ilf-01, name: "<name>", fp: <n>}]
   eif: [{id: eif-01, name: "<name>", fp: <n>}]
@@ -84,7 +84,7 @@ baseline_functions:                   # id + name + fp only — for enhancement 
 # then afp, effort, assumptions, deferred, rejected, notes and report_style, exactly as in the single-file format
 ```
 
-**Detail files** — `<system-name>.fpa.<type>.yaml` (loaded on demand):
+**Detail files** — `<index-name>.fpa.<type>.yaml` (loaded on demand):
 
 ```yaml
 ---

@@ -255,7 +255,11 @@ Collect assumptions, deferred, rejected, and notes explicitly before saving. Whe
 
 After the summary, ask: *"Would you like to save this analysis as a YAML file?"*
 
-If yes, ask for a filename or use the default: `<system-name-in-kebab-case>.fpa.yaml`.
+If yes, agree on the filename:
+
+- The name is the user's choice, because many companies have their own standard. If the user gave a name or a standard, use it. If the counts already in the folder follow a pattern, suggest a name that fits it. Otherwise suggest `<system-name-in-kebab-case>.fpa.yaml`.
+- Only two things are fixed, because the skills and tools depend on them: the name ends in `.fpa.yaml`, and detail files are in the same folder as their index.
+- Save edits to a count under its current name. Never overwrite a different count: if the name is taken, say so and agree on another.
 
 Produce a YAML-only `.fpa.yaml` file — no Markdown body. To generate a visual HTML report from the saved file, use `/fp-control-html`.
 
